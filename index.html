@@ -2,6 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
+<link rel="canonical" href="https://lacomadrelola.cl/">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>La Comadre Lola — Restaurant · Bar · Eventos · Quilicura</title>
 <meta name="description" content="Restaurant, Bar y Eventos en Quilicura. Shows en vivo, los mejores DJs y la mejor gastronomia. Reserva tu mesa ahora.">
@@ -46,7 +47,7 @@
   --tr:.4s cubic-bezier(0.16, 1, 0.3, 1);
   --ft:'BudmoJiggler',cursive;
   --fb:'Inter',sans-serif;
-  --bg-pattern: url('assets/fondo_oficial.png');
+  --bg-pattern: url('assets/fondo_oficial.webp');
 
   /* Asymmetric Styles */
   --skew-val: -1.5deg;
@@ -76,7 +77,7 @@ body::before {
   background-color: #08080c;
   background-image: 
     linear-gradient(180deg, rgba(8, 8, 12, 0.85) 0%, rgba(8, 8, 12, 0.92) 100%),
-    url('assets/fondo_oficial.png');
+    url('assets/fondo_oficial.webp');
   background-size: cover, 480px;
   background-repeat: no-repeat, repeat;
   background-position: center center;
@@ -1832,6 +1833,12 @@ footer{
   margin-bottom: 16px;
 }
 </style>
+<style>
+.wa-flotante{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:900;display:flex;align-items:center;gap:8px;background:#25D366;color:#06210f;font:700 14px/1 system-ui,-apple-system,sans-serif;text-decoration:none;padding:13px 18px;border-radius:999px;box-shadow:0 6px 22px rgba(0,0,0,.45)}
+.wa-flotante:hover{filter:brightness(1.07)}
+.wa-flotante svg{width:20px;height:20px;fill:currentColor}
+@media (max-width:420px){.wa-flotante span{display:none}.wa-flotante{padding:15px}}
+</style>
 </head>
 <body>
 
@@ -2179,7 +2186,7 @@ footer{
     <button class="promo-close" onclick="closePromoModal()" aria-label="Cerrar ventana">✕</button>
     <div class="promo-badge">🔥 SOLO POR ESTA SEMANA · SOPA DEL DÍA</div>
     <div class="promo-img-wrap">
-      <img src="assets/carrusel_comida.png" alt="Sopa de Pollo Casera" class="promo-img">
+      <img src="assets/carrusel_comida.webp" alt="Sopa de Pollo Casera" class="promo-img">
       <div class="promo-price-tag">$3.500 CLP</div>
     </div>
     <h3 class="promo-title" id="promoTitle">🥣 Sopa de Pollo Casera</h3>
@@ -2235,6 +2242,7 @@ const CARTA_DEFAULT = [
 ];
 
 let _cartaItems = [...CARTA_DEFAULT];
+let _cartaCategorias = [];
 let _currentCat = 'todos';
 let _searchQuery = '';
 let _cart = []; // [{ id, nombre, precio, cant }]
@@ -2243,8 +2251,11 @@ let _orderNote = '';
 let _qrCodeInstance = null;
 
 /* ── Formatear moneda CLP ── */
+function hasValidPrice(val) {
+  return val !== null && val !== undefined && val !== '' && Number(val) > 0;
+}
 function formatCLP(val) {
-  return '$' + Number(val).toLocaleString('es-CL');
+  return hasValidPrice(val) ? '$' + Number(val).toLocaleString('es-CL') : 'Consultar';
 }
 
 /* ── CARGAR Y GUARDAR CARRITO EN LOCALSTORAGE ── */
@@ -2306,7 +2317,7 @@ function renderCarta() {
         </div>
         <div class="carta-card-foot">
           <div class="carta-price">${formatCLP(item.precio)}</div>
-          ${inCart ? `
+          ${!hasValidPrice(item.precio) ? `<span style="font-size:12px;color:var(--tm);">Precio en local</span>` : inCart ? `
             <div class="carta-stepper">
               <button class="carta-stepper-btn" onclick="changeCartQty('${item.id}', -1)">−</button>
               <span class="carta-stepper-val">${inCart.cant}</span>
@@ -2338,7 +2349,7 @@ window.handleCartaSearch = function(q) {
 /* ── CART OPERATIONS ── */
 window.addItemToCart = function(id) {
   const item = _cartaItems.find(i => i.id === id);
-  if (!item) return;
+  if (!item || !hasValidPrice(item.precio)) return;
   const inCart = _cart.find(c => c.id === id);
   if (inCart) {
     inCart.cant += 1;
@@ -2558,14 +2569,14 @@ setTimeout(() => {
 
 /* ── Eventos data (8 Eventos Grilla 4x2) ── */
 const EVENTOS = [
-  { name:'Tributo Chico Trujillo & La Combo Tortuga', genero:'Cumbia Chilena · Fiesta en Vivo', fecha:'Viernes 28 Ago', hora:'22:00', price:'Entradas FilaCero', badge:'¡ESTE VIERNES!', tag:'musica', desc:'Toda la fiesta de la cumbia chilena en vivo con los mejores éxitos bailables y terremotos gigantes.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.png' },
-  { name:'Gran Noche de Karaoke & Despecho Total', genero:'Karaoke Show · Animación & DJ', fecha:'Sábado 29 Ago', hora:'21:30', price:'Entrada Liberada c/Reserva', badge:'CLÁSICO LOLA', tag:'carrete', desc:'Ven a cantar a todo pulmón los mejores himnos con animación en vivo, premios y tragos de la casa.', btn:'Reservar Mesa', link:'index.html#reservas', flyer:'assets/galeria_brindis.png' },
+  { name:'Tributo Chico Trujillo & La Combo Tortuga', genero:'Cumbia Chilena · Fiesta en Vivo', fecha:'Viernes 28 Ago', hora:'22:00', price:'Entradas FilaCero', badge:'¡ESTE VIERNES!', tag:'musica', desc:'Toda la fiesta de la cumbia chilena en vivo con los mejores éxitos bailables y terremotos gigantes.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.webp' },
+  { name:'Gran Noche de Karaoke & Despecho Total', genero:'Karaoke Show · Animación & DJ', fecha:'Sábado 29 Ago', hora:'21:30', price:'Entrada Liberada c/Reserva', badge:'CLÁSICO LOLA', tag:'carrete', desc:'Ven a cantar a todo pulmón los mejores himnos con animación en vivo, premios y tragos de la casa.', btn:'Reservar Mesa', link:'index.html#reservas', flyer:'assets/galeria_brindis.webp' },
   { name:'Gran Previa Dieciochera: Cueca Brava & Bohemia', genero:'Folclore & Tradición Popular', fecha:'Viernes 04 Sep', hora:'20:30', price:'Entrada Liberada', badge:'PREVIA 18', tag:'musica', desc:'Iniciamos el mes de la patria con los mejores exponentes de la cueca brava, empanadas y terremotos.', btn:'Reservar Mesa', link:'index.html#reservas', flyer:'assets/og_banner.jpg' },
-  { name:'Tributo a Los Prisioneros & Rock Latino 80s', genero:'Rock Chileno · Tributo Oficial', fecha:'Sábado 05 Sep', hora:'21:30', price:'Entradas FilaCero', badge:'CONFIRMADO', tag:'musica', desc:'Un recorrido imperdible por los himnos de Jorge González y los clásicos del rock de los 80s y 90s.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_bar.png' },
-  { name:'Noche Ranchera & Mariachi en Vivo', genero:'Música Popular & Clásicos Mexicanos', fecha:'Viernes 11 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'SHOW ESTELAR', tag:'especial', desc:'Una noche emocionante con lo mejor de las rancheras, baladas campesinas y mariachis en vivo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_ambiente.png' },
-  { name:'La Fonda Oficial de La Comadre Lola 2026', genero:'Fiestas Patrias · 4 Días de Fiesta', fecha:'16 al 19 Sep', hora:'Desde 13:00', price:'Preventa Disponible', badge:'🔥 FONDA 2026', tag:'carrete', desc:'La fonda más prendida de Quilicura: parrilladas, música en vivo, juegos típicos y el mejor ambiente dieciochero.', btn:'Asegura tu Mesa', link:'index.html#reservas', flyer:'assets/carrusel_comida.png' },
-  { name:'Piare con Pe (Stand-Up Comedy & Risas)', genero:'Stand-Up Comedy · En Vivo', fecha:'Viernes 25 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'COMEDIA', tag:'especial', desc:'Una de las comediantes más queridas de Chile llega a desatar carcajadas y humor sin filtro.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_brindis.png' },
-  { name:'Tributo Mon Laferte & Los Bunkers', genero:'Rock & Balada Chilena', fecha:'Sábado 03 Oct', hora:'21:30', price:'Entradas FilaCero', badge:'MUY PRONTO', tag:'musica', desc:'Una velada apasionada con los mayores éxitos de la música chilena contemporánea en un show íntimo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.png' }
+  { name:'Tributo a Los Prisioneros & Rock Latino 80s', genero:'Rock Chileno · Tributo Oficial', fecha:'Sábado 05 Sep', hora:'21:30', price:'Entradas FilaCero', badge:'CONFIRMADO', tag:'musica', desc:'Un recorrido imperdible por los himnos de Jorge González y los clásicos del rock de los 80s y 90s.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_bar.webp' },
+  { name:'Noche Ranchera & Mariachi en Vivo', genero:'Música Popular & Clásicos Mexicanos', fecha:'Viernes 11 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'SHOW ESTELAR', tag:'especial', desc:'Una noche emocionante con lo mejor de las rancheras, baladas campesinas y mariachis en vivo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_ambiente.webp' },
+  { name:'La Fonda Oficial de La Comadre Lola 2026', genero:'Fiestas Patrias · 4 Días de Fiesta', fecha:'16 al 19 Sep', hora:'Desde 13:00', price:'Preventa Disponible', badge:'🔥 FONDA 2026', tag:'carrete', desc:'La fonda más prendida de Quilicura: parrilladas, música en vivo, juegos típicos y el mejor ambiente dieciochero.', btn:'Asegura tu Mesa', link:'index.html#reservas', flyer:'assets/carrusel_comida.webp' },
+  { name:'Piare con Pe (Stand-Up Comedy & Risas)', genero:'Stand-Up Comedy · En Vivo', fecha:'Viernes 25 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'COMEDIA', tag:'especial', desc:'Una de las comediantes más queridas de Chile llega a desatar carcajadas y humor sin filtro.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_brindis.webp' },
+  { name:'Tributo Mon Laferte & Los Bunkers', genero:'Rock & Balada Chilena', fecha:'Sábado 03 Oct', hora:'21:30', price:'Entradas FilaCero', badge:'MUY PRONTO', tag:'musica', desc:'Una velada apasionada con los mayores éxitos de la música chilena contemporánea en un show íntimo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.webp' }
 ];
 
 /* ── Render eventos ── */
@@ -2585,7 +2596,7 @@ function renderEventos() {
              </div>`
         }
         <div class="ev-overlay"></div>
-        <div class="ev-badge">${e.badge}</div>
+        <div class="ev-badge">${e.badge || ''}</div>
         <div class="ev-tag ${e.tag}">${e.genero}</div>
       </div>
       <div class="ev-body">
@@ -2593,11 +2604,11 @@ function renderEventos() {
         <div class="ev-meta">
           <span>📅 ${e.fecha} · ${e.hora}</span>
         </div>
-        <div class="ev-desc">${e.desc}</div>
+        <div class="ev-desc">${e.desc || ''}</div>
         <div class="ev-footer">
-          <div class="ev-price">${e.price}</div>
+          <div class="ev-price">${e.price || ''}</div>
           ${e.link
-            ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn}</button></a>`
+            ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn || 'Ver más'}</button></a>`
             : `<button class="ev-btn" style="opacity:.5;cursor:default">Próximamente</button>`
           }
         </div>
@@ -2815,8 +2826,8 @@ window.goSlide = function(idx) {
    GALERÍA — MEJORES MOMENTOS
 ══════════════════════════════════════════ */
 const GALERIA_FOTOS = [
-  { src: "assets/galeria_brindis.png", caption: "Brindis con amigos en La Comadre Lola" },
-  { src: "assets/galeria_ambiente.png", caption: "Gran ambiente acogedor de noche" }
+  { src: "assets/galeria_brindis.webp", caption: "Brindis con amigos en La Comadre Lola" },
+  { src: "assets/galeria_ambiente.webp", caption: "Gran ambiente acogedor de noche" }
 ];
 
 let _galeriaFotos = [];
@@ -2907,8 +2918,11 @@ function applySiteContent(data) {
   if (bannerEl) bannerEl.style.display = susp ? 'block' : 'none';
 
   // Carta desde CMS
+  if (Array.isArray(data.carta_categorias) && data.carta_categorias.length > 0) {
+    _cartaCategorias = data.carta_categorias;
+  }
   if (data.carta && Array.isArray(data.carta) && data.carta.length > 0) {
-    _cartaItems = data.carta;
+    _cartaItems = data.carta.filter(i => i.disponible !== false);
   }
 
   // Colores
@@ -2954,17 +2968,17 @@ function applySiteContent(data) {
                  </div>`
             }
             <div class="ev-overlay"></div>
-            <div class="ev-badge">${e.badge}</div>
+            <div class="ev-badge">${e.badge || ''}</div>
             <div class="ev-tag ${e.tag}">${e.genero}</div>
           </div>
           <div class="ev-body">
             <div class="ev-name">${e.name}</div>
             <div class="ev-meta"><span>📅 ${e.fecha} · ${e.hora}</span></div>
-            <div class="ev-desc">${e.desc}</div>
+            <div class="ev-desc">${e.desc || ''}</div>
             <div class="ev-footer">
-              <div class="ev-price">${e.price}</div>
+              <div class="ev-price">${e.price || ''}</div>
               ${e.link
-                ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn}</button></a>`
+                ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn || 'Ver más'}</button></a>`
                 : `<button class="ev-btn" style="opacity:.5;cursor:default">Próximamente</button>`
               }
             </div>
@@ -3048,5 +3062,7 @@ async function initSite() {
 
 initSite();
 </script>
+<a class="wa-flotante" id="wa-flotante" href="https://wa.me/56934619145?text=Hola%20La%20Comadre%20Lola%2C%20quiero%20reservar%20una%20mesa" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp">
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg><span>Reservar por WhatsApp</span></a>
 </body>
 </html>

@@ -1,4 +1,5 @@
 require('dotenv').config({ path: require('path').join(__dirname, '.env') });
+const M = require('./mail-plantilla');
 const express    = require('express');
 const cors       = require('cors');
 const { Pool }   = require('pg');
@@ -7,10 +8,30 @@ const path       = require('path');
 const jwt        = require('jsonwebtoken');
 const helmet     = require('helmet');
 const rateLimit  = require('express-rate-limit');
-const { v2: cloudinary } = require('cloudinary');
 
 const app  = express();
 const PORT = process.env.PORT || 3001;
+
+/* ── WhatsApp (Evolution API) — aviso al cliente cuando Maite confirma una
+   reserva desde el panel. Mismo patrón que sendWhatsApp() en bot/server.js,
+   duplicado acá porque son procesos Node separados sin código compartido. ── */
+const EVO_URL = process.env.EVO_URL || 'http://evolution-api:8080';
+const EVO_KEY = process.env.EVOLUTION_API_KEY || '';
+const EVO_INSTANCE = process.env.EVOLUTION_INSTANCE || 'lacomdrelola';
+async function sendWhatsAppLola(phone, text) {
+  if (!phone || !EVO_KEY) { console.error('sendWhatsAppLola: falta phone o EVO_KEY'); return false; }
+  // Número de pruebas del proyecto: no existe en WhatsApp (Evolution da 400).
+  if (String(phone) === (process.env.TEST_PHONE || '10000000000')) { console.log('sendWhatsAppLola: [test] envío omitido'); return true; }
+  try {
+    const r = await fetch(`${EVO_URL}/message/sendText/${EVO_INSTANCE}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', apikey: EVO_KEY },
+      body: JSON.stringify({ number: phone, text }),
+    });
+    console.log('sendWhatsAppLola:', phone, r.status);
+    return r.ok;
+  } catch (e) { console.error('sendWhatsAppLola:', e.message); return false; }
+}
 const JWT_SECRET = process.env.JWT_SECRET || 'dev_secret_cambiar';
 if (JWT_SECRET === 'dev_secret_cambiar' && process.env.NODE_ENV === 'production') {
   console.error('⛔ JWT_SECRET no configurado para producción. Deteniéndose.');
@@ -22,6 +43,8 @@ const allowedOrigins = [
   process.env.FRONTEND_URL,
   'https://lacomadrelola.cl',
   'https://www.lacomadrelola.cl',
+  'https://api.lacomadrelola.cl', // /admin y /garzon se sirven desde este mismo dominio
+  'http://lacomadrelola.cl',
   'http://localhost:3000',
   'http://127.0.0.1:3000',
   'http://localhost:3001',
@@ -55,26 +78,24 @@ if (process.env.NODE_ENV === 'production') {
 /* ── STATIC FILES ── */
 const staticDir = process.env.STATIC_DIR || path.join(__dirname, '..');
 console.log('📁 Estaticos desde:', staticDir);
-app.use(express.static(staticDir));
+// El código del servidor no se publica: server.js y package*.json viven en la misma carpeta que las páginas
+app.get(['/server.js', '/mail-plantilla.js', '/package.json', '/package-lock.json'], (_req, res) => res.status(404).end());
+// Buscadores: robots y mapa del sitio
+app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /garzon\nDisallow: /api/\nSitemap: https://lacomadrelola.cl/sitemap.xml\n'));
+app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://lacomadrelola.cl/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://lacomadrelola.cl/carta</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>\n'));
+app.use(express.static(staticDir, {
+  setHeaders(res, filePath) {
+    const norm = filePath.replace(/\\/g, '/');
+    if (norm.endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-cache');
+    } else if (norm.includes('/assets/') || norm.includes('/js/')) {
+      res.setHeader('Cache-Control', 'public, max-age=604800');
+    }
+  },
+}));
 
-/* ── CLOUDINARY ── */
-const CLOUDINARY_FOLDER = process.env.CLOUDINARY_FOLDER || 'lacomadrelola.cl';
-const CLOUDINARY_CONFIGURED =
-  Boolean(process.env.CLOUDINARY_CLOUD_NAME) &&
-  Boolean(process.env.CLOUDINARY_API_KEY) &&
-  Boolean(process.env.CLOUDINARY_API_SECRET);
-
-if (CLOUDINARY_CONFIGURED) {
-  cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-    secure: true,
-  });
-  console.log('🖼 Cloudinary configurado');
-} else {
-  console.log('⚠️  Cloudinary no configurado');
-}
+/* ── ALMACENAMIENTO LOCAL + IMGPROXY ── */
+const IMG_PUBLIC_BASE = process.env.IMG_BASE_URL || 'https://img.lacomadrelola.cl';
 
 function sanitizeFolderPart(value, fallback) {
   return String(value || fallback)
@@ -98,15 +119,20 @@ async function initDB() {
       CREATE TABLE IF NOT EXISTS reservations (
         id SERIAL PRIMARY KEY,
         nombre VARCHAR(255) NOT NULL,
-        email VARCHAR(255) NOT NULL,
+        email VARCHAR(255),
         telefono VARCHAR(50),
         fecha VARCHAR(50) NOT NULL,
         hora VARCHAR(20) NOT NULL,
         personas INTEGER NOT NULL,
         mensaje TEXT,
         estado VARCHAR(20) DEFAULT 'pendiente' CHECK (estado IN ('pendiente', 'confirmada', 'cancelada')),
+        origen VARCHAR(20) DEFAULT 'web',
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
+      -- 2026-09-22: el email era NOT NULL, pero las reservas que llegan por el
+      -- bot de WhatsApp casi nunca traen correo -- el telefono es el dato real.
+      ALTER TABLE reservations ALTER COLUMN email DROP NOT NULL;
+      ALTER TABLE reservations ADD COLUMN IF NOT EXISTS origen VARCHAR(20) DEFAULT 'web';
 
       CREATE TABLE IF NOT EXISTS newsletter (
         id SERIAL PRIMARY KEY,
@@ -150,7 +176,7 @@ if (process.env.EMAIL_USER && !process.env.EMAIL_USER.startsWith('PENDIENTE')) {
   });
   console.log('📧 Mailer Gmail activo:', process.env.EMAIL_USER);
 } else {
-  console.log('⚠️  Email no configurado (falta EMAIL_USER / EMAIL_PASS)');
+  console.log(process.env.RESEND_API_KEY ? '📧 Correo: salen por Resend (sin cuenta SMTP del negocio)' : '⚠️  Email no configurado (falta EMAIL_USER / EMAIL_PASS)');
 }
 
 function getAdminEmails() {
@@ -159,8 +185,26 @@ function getAdminEmails() {
   return emails.length ? emails : ['artemisa.photo@gmail.com'];
 }
 
+// Sin cuenta SMTP del negocio, los correos salen por Resend (RESEND_API_KEY + LOLA_MAIL_FROM). Las respuestas de los clientes llegan a ADMIN_EMAIL.
+async function sendViaResend(opts) {
+  try {
+    const r = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ from: process.env.LOLA_MAIL_FROM || 'La Comadre Lola <contacto@tusitioya.cl>', to: String(opts.to).split(',').map((x) => x.trim()).filter(Boolean), reply_to: opts.replyTo || getAdminEmails()[0], subject: opts.subject, html: opts.html, text: opts.text }),
+      signal: AbortSignal.timeout(15000),
+    });
+    if (!r.ok) throw new Error(`Resend respondió ${r.status}: ${(await r.text()).slice(0, 160)}`);
+    console.log('📧 Correo enviado por Resend:', opts.subject, '->', opts.to);
+    return { ok: true };
+  } catch (err) {
+    console.error('❌ Email error (Resend):', err.message);
+    return { ok: false, error: err.message };
+  }
+}
+
 async function sendMail(opts) {
-  if (!transporter) return false;
+  if (!transporter) return process.env.RESEND_API_KEY ? sendViaResend(opts) : false;
   try {
     const info = await transporter.sendMail(opts);
     console.log('📧 Correo enviado con éxito:', opts.subject, '->', opts.to);
@@ -291,6 +335,15 @@ app.patch('/api/admin/reservations/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ ok: false, error: 'Reserva no encontrada' });
     }
     const row = result.rows[0];
+    // 2026-09-22: cuando Maite confirma (o cancela) una reserva que llegó
+    // por WhatsApp, se le avisa al cliente por el mismo canal -- antes esto
+    // no avisaba a nadie, el cliente nunca sabía si quedó confirmada.
+    if (row.telefono && (row.estado === 'confirmada' || row.estado === 'cancelada')) {
+      const msg = row.estado === 'confirmada'
+        ? `¡Hola ${row.nombre}! 🌹 Tu reserva para el *${row.fecha} a las ${row.hora} hrs* (${row.personas} personas) quedó *confirmada* ✅ Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
+        : `Hola ${row.nombre}, tu reserva para el ${row.fecha} a las ${row.hora} hrs lamentablemente no la podemos confirmar. Escríbenos por acá si quieres coordinar otra fecha/horario 🌹`;
+      await sendWhatsAppLola(row.telefono, msg);
+    }
     res.json({
       ok: true,
       data: {
@@ -408,26 +461,16 @@ app.post('/api/admin/test-email', requireAuth, async (_req, res) => {
     if (!adminEmails.length) {
       return res.status(400).json({ ok: false, error: 'No hay correos administradores configurados (ADMIN_EMAIL o EMAIL_USER vacío).' });
     }
-    if (!transporter) {
-      return res.status(400).json({ ok: false, error: 'Servicio de email no configurado. Verifica EMAIL_USER y EMAIL_PASS.' });
+    if (!transporter && !process.env.RESEND_API_KEY) {
+      return res.status(400).json({ ok: false, error: 'Servicio de email no configurado. Verifica EMAIL_USER y EMAIL_PASS, o RESEND_API_KEY.' });
     }
 
     const testDestinations = adminEmails.join(', ');
     const result = await sendMail({
       from: `"La Comadre Lola" <${process.env.EMAIL_USER}>`,
       to: testDestinations,
-      subject: '🌹 Prueba de Correo Exitosa — La Comadre Lola',
-      html: `
-        <div style="font-family: Arial, sans-serif; background:#0d0d12; color:#f0f0f0; padding:24px; border-radius:12px; border:1px solid #E8913A;">
-          <h2 style="color:#E8913A; margin-top:0;">🌹 ¡Prueba de Configuración Gmail Exitosa!</h2>
-          <p>Este es un correo de prueba enviado desde el servidor de <b>La Comadre Lola</b>.</p>
-          <hr style="border-color:#333; margin:16px 0;">
-          <p><b>Remitente (EMAIL_USER):</b> ${process.env.EMAIL_USER}</p>
-          <p><b>Destinatarios Administradores:</b> ${testDestinations}</p>
-          <p><b>Fecha y hora:</b> ${new Date().toLocaleString('es-CL')}</p>
-          <p style="color:#4ECDC4;">✅ Tu servidor está listo para recibir reservas y avisos en todos tus correos Gmail configurados.</p>
-        </div>
-      `,
+      subject: 'Prueba de correo — La Comadre Lola',
+      html: M.correoPrueba(testDestinations, process.env.EMAIL_USER || process.env.LOLA_MAIL_FROM || 'La Comadre Lola'),
     });
 
     if (result && result.ok) {
@@ -556,6 +599,7 @@ app.get('/api/content', async (_req, res) => {
     if (result.rows.length === 0) {
       return res.json({ ok: true, data: null });
     }
+    res.set('Cache-Control', 'public, max-age=30');
     res.json({ ok: true, data: result.rows[0].data, updatedAt: result.rows[0].updated_at });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -621,62 +665,51 @@ app.post('/api/bot/update-content', async (req, res) => {
 ══════════════════════════════════════════ */
 
 app.get('/health', (_req, res) => res.json({ status: 'ok', ts: new Date() }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, status: 'ok', ts: new Date() }));
 
 /* POST /api/reservations */
 app.post('/api/reservations', async (req, res) => {
   try {
-    const { nombre, email, telefono, fecha, hora, personas, mensaje } = req.body;
-    if (!nombre || !email || !fecha || !hora || !personas)
-      return res.status(400).json({ ok: false, error: 'Faltan campos obligatorios' });
+    const { nombre, email, telefono, fecha, hora, personas, mensaje, origen } = req.body;
+    // 2026-09-22: email ya NO es obligatorio -- las reservas que llegan por
+    // el bot de WhatsApp casi nunca lo traen, el telefono es el contacto
+    // real. Se exige nombre/fecha/hora/personas y AL MENOS un contacto
+    // (email o telefono) para poder avisar al cliente de algo.
+    if (!nombre || !fecha || !hora || !personas || (!email && !telefono))
+      return res.status(400).json({ ok: false, error: 'Faltan campos obligatorios (nombre, fecha, hora, personas, y email o teléfono)' });
 
     const result = await pool.query(
-      `INSERT INTO reservations (nombre, email, telefono, fecha, hora, personas, mensaje)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO reservations (nombre, email, telefono, fecha, hora, personas, mensaje, origen)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
        RETURNING id`,
-      [nombre, email, telefono, fecha, hora, personas, mensaje]
+      [nombre, email || null, telefono || null, fecha, hora, personas, mensaje, origen || 'web']
     );
 
+    const reserva = { nombre, email, telefono, fecha, hora, personas, mensaje, origen };
     const adminRecipients = getAdminEmails();
     if (adminRecipients.length > 0) {
       await sendMail({
         from: `"La Comadre Lola Reservas" <${process.env.EMAIL_USER}>`,
         to: adminRecipients.join(', '),
-        subject: `🌹 Nueva reserva de ${nombre} (${personas} pers) — La Comadre Lola`,
-        html: `
-          <div style="font-family: Arial, sans-serif; background:#0d0d12; color:#f0f0f0; padding:24px; border-radius:12px; border:1px solid #E8913A;">
-            <h2 style="color:#E8913A; margin-top:0;">🌹 Nueva Reserva Recibida</h2>
-            <p><b>Nombre:</b> ${nombre}</p>
-            <p><b>Email:</b> <a href="mailto:${email}" style="color:#4ECDC4;">${email}</a></p>
-            <p><b>Teléfono:</b> ${telefono || 'No indicado'}</p>
-            <p><b>Fecha y Hora:</b> ${fecha} a las ${hora} hrs</p>
-            <p><b>Personas:</b> ${personas} comensales</p>
-            <p><b>Mensaje / Solicitud:</b> ${mensaje || 'Sin mensaje'}</p>
-            <hr style="border-color:#333; margin:16px 0;">
-            <p style="font-size:12px; color:#8a8aa0;">Gestiona esta reserva desde el <a href="${process.env.FRONTEND_URL || ''}/admin" style="color:#E8913A;">Panel Admin</a>.</p>
-          </div>
-        `,
+        replyTo: email || undefined,
+        subject: `Nueva reserva de ${nombre} (${personas} pers.) — La Comadre Lola`,
+        html: M.correoAdministradora(reserva, `${process.env.FRONTEND_URL || 'https://lacomadrelola.cl'}/admin`),
       });
     }
 
-    // Confirmación al cliente
-    await sendMail({
-      from: `"La Comadre Lola" <${process.env.EMAIL_USER}>`,
-      to: email,
-      subject: '🌹 Reserva Recibida — La Comadre Lola (Quilicura)',
-      html: `
-        <div style="font-family: Arial, sans-serif; background:#0d0d12; color:#f0f0f0; padding:24px; border-radius:12px; border:1px solid #E8913A;">
-          <h2 style="color:#E8913A; margin-top:0;">¡Tu reserva está registrada, ${nombre}! 🌹</h2>
-          <p>Hemos recibido tu solicitud para el <b>${fecha} a las ${hora} hrs</b> para <b>${personas} persona(s)</b>.</p>
-          <p>Te esperamos para disfrutar la mejor gastronomía, coctelería y el mejor carrete de Quilicura.</p>
-          <div style="background:rgba(255,255,255,0.05); padding:14px; border-radius:8px; margin:16px 0;">
-            <p style="margin:0 0 6px 0;">📍 <b>Dirección:</b> Manuel Antonio Matta 1269, Quilicura</p>
-            <p style="margin:0 0 6px 0;">Ⓜ️ A pasos del Metro Lo Cruzat (Línea 3)</p>
-            <p style="margin:0;">🚗 Estacionamiento externo (#1351)</p>
-          </div>
-          <p style="font-size:12px; color:#8a8aa0;">Si necesitas modificar o cancelar tu reserva, escríbenos a nuestro Instagram <a href="https://instagram.com/lacomadrelola__" style="color:#D4547B;">@lacomadrelola__</a>.</p>
-        </div>
-      `,
-    });
+    // Confirmación al cliente: por correo si lo dio, si no por WhatsApp
+    // (reserva hecha desde el bot, el teléfono ya es el mismo chat).
+    if (email) {
+      await sendMail({
+        from: `"La Comadre Lola" <${process.env.EMAIL_USER}>`,
+        to: email,
+        replyTo: adminRecipients[0],
+        subject: 'Tu reserva en La Comadre Lola (Quilicura)',
+        html: M.correoCliente(reserva),
+      });
+    }
+    // Si no hay email (reserva por WhatsApp), no se manda "recibida" acá --
+    // el bot ya se lo dijo en el mismo chat al cerrar la reserva.
 
     res.json({ ok: true, id: result.rows[0].id });
   } catch (err) {
@@ -685,8 +718,8 @@ app.post('/api/reservations', async (req, res) => {
   }
 });
 
-/* GET /api/orders — Listar comandas (garzón / display) */
-app.get('/api/orders', async (_req, res) => {
+/* GET /api/orders — Listar comandas (solo con sesión del panel; antes era público) */
+app.get('/api/orders', requireAuth, async (_req, res) => {
   try {
     const result = await pool.query('SELECT * FROM orders ORDER BY created_at DESC LIMIT 100');
     res.json({ ok: true, orders: result.rows });

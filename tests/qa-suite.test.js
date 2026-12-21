@@ -118,6 +118,9 @@ assert(cartaHtml.includes('btn-nav-back') && cartaHtml.includes('href="/"'), 'Bo
 assert(cartaHtml.includes('nav-drawer') && cartaHtml.includes('toggleNavDrawer'), 'Drawer de navegación desplegable para volver a cualquier sección integrado');
 assert(cartaHtml.includes('aria-label') && cartaHtml.includes('role='), 'Atributos ARIA de accesibilidad web WCAG implementados');
 assert(cartaHtml.includes('view-toggle-bar') && cartaHtml.includes('btnGrid2'), 'Selector de vista en 2 Columnas y 1 Columna implementado');
+assert(cartaHtml.includes('area-tabs') && cartaHtml.includes('filterArea'), 'Selector de áreas Barra / Cocina implementado');
+assert(cartaHtml.includes('carta_categorias') && cartaHtml.includes('renderCategoriesBar'), 'Categorías dinámicas desde CMS implementadas en /carta');
+assert(cartaHtml.includes('Consultar'), 'Fallback "Consultar" para productos sin precio en /carta');
 assert(!cartaHtml.includes('btn-add-item'), 'Modo vista puro: no incluye botones de agregar ni garzón');
 
 /* ── LAB 4: APP GARZÓN (QR PARSER & WHATSAPP) ── */
@@ -160,6 +163,22 @@ const serverJs = fs.readFileSync(path.join(rootDir, 'backend/server.js'), 'utf-8
 assert(serverJs.includes('getAdminEmails'), 'Divisor inteligente de múltiples correos destinatarios');
 assert(serverJs.includes('/api/admin/test-email'), 'Endpoint de verificación de envío Gmail');
 assert(serverJs.includes('/garzon') && serverJs.includes('/carta'), 'Rutas limpias /carta y /garzon configuradas');
+assert(serverJs.includes('/api/health'), 'Endpoint /api/health configurado');
+assert(serverJs.includes('/api/admin/upload-image'), 'Endpoint /api/admin/upload-image (imgproxy) configurado');
+
+const adminHtml = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf-8');
+assert(adminHtml.includes('/api/admin/upload-image'), 'Admin CMS conectado a /api/admin/upload-image (imgproxy)');
+assert(adminHtml.includes('carta_categorias') && adminHtml.includes('addCartaCategoria'), 'Admin CMS permite editar títulos y categorías dinámicas');
+
+const cartaJsonPath = path.join(rootDir, 'data/carta-real.json');
+assert(fs.existsSync(cartaJsonPath), 'Catálogo real data/carta-real.json presente');
+if (fs.existsSync(cartaJsonPath)) {
+  const cj = JSON.parse(fs.readFileSync(cartaJsonPath, 'utf-8'));
+  assert(Array.isArray(cj.carta_categorias) && cj.carta_categorias.length === 16, 'data/carta-real.json contiene 16 categorías');
+  assert(Array.isArray(cj.carta) && cj.carta.length === 164, 'data/carta-real.json contiene 164 ítems');
+  const catIds = new Set(cj.carta_categorias.map(c => c.id));
+  assert(cj.carta.every(i => catIds.has(i.cat)), 'Todos los ítems de carta-real.json apuntan a una categoría válida');
+}
 
 /* ── LAB 7: AUDITORÍA TOTAL DE ENLACES E HIPERVÍNCULOS ── */
 console.log('\n🌐 LAB 7: Auditoría Exhaustiva de Enlaces e Hipervínculos');
@@ -218,10 +237,7 @@ if (fs.existsSync(redirectsPath)) {
 }
 
 assert(fs.existsSync(reservationsFuncPath), 'Función de reservas en Cloudflare Pages activa');
-if (fs.existsSync(reservationsFuncPath)) {
-  const rf = fs.readFileSync(reservationsFuncPath, 'utf-8');
-  assert(rf.includes('artemisa.photo@gmail.com') && rf.includes('mailchannels'), 'Motor de despacho automático de correos configurado');
-}
+assert(serverJs.includes('sendViaResend') && serverJs.includes('mail-plantilla') && serverJs.includes('artemisa.photo@gmail.com'), 'Motor de despacho automático de correos configurado (VPS / Resend)');
 
 assert(fs.existsSync(pdfPath) && fs.statSync(pdfPath).size > 100000, 'Manual oficial PDF compilado y disponible (>500KB)');
 

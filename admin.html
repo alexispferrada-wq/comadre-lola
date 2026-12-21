@@ -47,7 +47,7 @@ body::before {
   background-color: #08080c;
   background-image: 
     linear-gradient(180deg, rgba(8, 8, 12, 0.88) 0%, rgba(8, 8, 12, 0.94) 100%),
-    url('assets/fondo_oficial.png');
+    url('assets/fondo_oficial.webp');
   background-size: cover, 480px;
   background-repeat: no-repeat, repeat;
   background-position: center center;
@@ -1002,30 +1002,28 @@ function renderCmsSection(){
   if(!p) return;
 
   if(!S.hero) S.hero = { title1:'LA', title2:'COMADRE LOLA', subtitle:'Gastronomia · Shows en Vivo · El Mejor Carrete', badge:'Restaurant · Bar · Eventos · Quilicura', btn1:'🍽️ VER CARTA DIGITAL', btn2:'🎉 Reservar Mesa' };
-  if(!S.carta || !S.carta.length) {
-    S.carta = [
-      { id:'t1', cat:'tragos', nombre:'Terremoto La Comadre', desc:'Pipeño artesanal dulce, helado de piña premium, fernet y toque especial de granadina.', precio:5500, badge:'DESTACADO', foto:'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80' },
-      { id:'t2', cat:'tragos', nombre:'La Lola Especial', desc:'Pisco añejo macerado con frutos rojos de estación, maracuyá, menta fresca y tónica.', precio:6200, badge:'DE LA CASA', foto:'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80' },
-      { id:'t3', cat:'tragos', nombre:'Terremoto Tradicional', desc:'El clásico campesino con pipeño dulce, helado de piña y jarabe de granadina.', precio:4900, badge:'CLÁSICO', foto:'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80' },
-      { id:'t4', cat:'tragos', nombre:'Mojito Chileno de Pisco', desc:'Pisco blanco chileno, limón sutil, hierbabuena fresca, azúcar y toque de ginger ale.', precio:5900, badge:'', foto:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80' },
-      { id:'t5', cat:'tragos', nombre:'Piscola Mistral / Alto 35°', desc:'Vaso largo con abundante hielo, 2 medidas de pisco y bebida Coca-Cola o Sprite.', precio:4500, badge:'FAVORITO', foto:'https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80' },
-      { id:'t6', cat:'tragos', nombre:'Pisco Sour Artesanal', desc:'Limón de pica fresco, pisco aromático chileno, goma y gotas de amargo de angostura.', precio:4900, badge:'', foto:'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=600&q=80' },
-      { id:'tb1', cat:'tablas', nombre:'Tabla La Comadre (Para 3-4)', desc:'Carne mechada jugosa, prietas artesanales, papas rústicas crujientes, queso fundido y pebre cuchareado.', precio:16900, badge:'RECOMENDADO', foto:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80' },
-      { id:'tb2', cat:'tablas', nombre:'Pichanga Caliente', desc:'Carne mechada, vienesas del sur, queso mantecoso fundido, huevo duro, aceitunas y papas fritas.', precio:14900, badge:'', foto:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' },
-      { id:'tb3', cat:'tablas', nombre:'Chorrillana Porteña Tradicional', desc:'Lomo salteado a la plancha con cebolla caramelizada, huevos fritos y base de papas crujientes.', precio:15500, badge:'IMPERDIBLE', foto:'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=600&q=80' },
-      { id:'tb4', cat:'tablas', nombre:'Tabla de Empanaditas (6 un.)', desc:'3 de pino de vacuno bien jugoso y 3 de queso fundido con camarón.', precio:8900, badge:'', foto:'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80' },
-      { id:'c0', cat:'cocina', nombre:'Sopa del Día (Sopa de Pollo)', desc:'Reconfortante caldo casero con tierna presa de pollo, verduras de estación, fideos y toque criollo.', precio:3500, badge:'🔥 PROMO SEMANA', foto:'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80' },
-      { id:'c1', cat:'cocina', nombre:'Costillar Campesino al Horno', desc:'Costillar macerado en vino tinto y ají color, acompañado de puré rústico al merkén.', precio:12500, badge:'PLATO ESTRELLA', foto:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' },
-      { id:'c2', cat:'cocina', nombre:'Pastel de Choclo Tradicional', desc:'Choclo tierno pastelero, pino de vacuno, presa de pollo, aceitunas y huevo duro gratinado.', precio:10900, badge:'TRADICIÓN', foto:'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=80' },
-      { id:'c3', cat:'cocina', nombre:'Cazuela de Vacuno', desc:'Corte de osobuco tierno, choclo dulce, zapallo camote, porotos verdes y caldo humeante.', precio:9900, badge:'', foto:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=600&q=80' },
-      { id:'c4', cat:'cocina', nombre:'Reineta a la Plancha', desc:'Pescado fresco sellado a la plancha con agregado a elección.', precio:11900, badge:'', foto:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80' },
-      { id:'cv1', cat:'cervezas', nombre:'Schop Kross Golden 500cc', desc:'Cerveza artesanal rubia en barril bien helada con espuma cremosa.', precio:4200, badge:'BARRIL', foto:'https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=600&q=80' },
-      { id:'cv2', cat:'cervezas', nombre:'Schop Austral Calafate 500cc', desc:'La clásica patagónica con sabor a calafate recién tirada de schopera.', precio:4500, badge:'BARRIL', foto:'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=600&q=80' },
-      { id:'cv3', cat:'cervezas', nombre:'Corona Extra 330cc', desc:'Botella individual servida con rodaja de limón sutil.', precio:3200, badge:'', foto:'https://images.unsplash.com/photo-1584225064785-c62a8b43d148?auto=format&fit=crop&w=600&q=80' },
-      { id:'cv4', cat:'cervezas', nombre:'Kunstmann Torobayo 330cc', desc:'Cerveza ámbar artesanal valdiviana con notas a caramelo.', precio:3800, badge:'', foto:'https://images.unsplash.com/photo-1567696911980-2eed69a46042?auto=format&fit=crop&w=600&q=80' },
-      { id:'p1', cat:'postres_bebidas', nombre:'Mote con Huesillo Tradicional', desc:'Vaso de 500cc con dos huesillos grandes, jugo y mote de trigo.', precio:3500, badge:'CASERO', foto:'https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=600&q=80' },
-      { id:'p2', cat:'postres_bebidas', nombre:'Leche Asada de la Casa', desc:'Receta tradicional con caramelo rubio brillante y vainilla.', precio:3800, badge:'CASERO', foto:'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=600&q=80' }
+  if(!Array.isArray(S.carta_categorias) || !S.carta_categorias.length) {
+    S.carta_categorias = [
+      { id:'cocteleria_clasica', area:'barra', emoji:'🍸', label:'Coctelería Clásica', orden:1, compact:false },
+      { id:'spritz', area:'barra', emoji:'🍊', label:'Spritz', orden:2, compact:false },
+      { id:'sour', area:'barra', emoji:'🍋', label:'Sour', orden:3, compact:false },
+      { id:'cocteleria_comadre', area:'barra', emoji:'🌹', label:'Coctelería de la Comadre', orden:4, compact:false },
+      { id:'sin_alcohol', area:'barra', emoji:'🌿', label:'Las Comadres Sobrias · Sin Alcohol', orden:5, compact:false },
+      { id:'jugos_bebidas', area:'barra', emoji:'🥤', label:'Jugos y Bebidas', orden:6, compact:true },
+      { id:'destilados', area:'barra', emoji:'🥃', label:'Destilados y Licores', orden:7, compact:true },
+      { id:'entradas', area:'cocina', emoji:'🥗', label:'Entradas', orden:8, compact:false },
+      { id:'ensaladas', area:'cocina', emoji:'🥬', label:'Ensaladas', orden:9, compact:false },
+      { id:'burgers', area:'cocina', emoji:'🍔', label:'Burgers y Sándwiches', orden:10, compact:false },
+      { id:'tablas', area:'cocina', emoji:'🥩', label:'Tablas para Compartir', orden:11, compact:false },
+      { id:'platos_insignia', area:'cocina', emoji:'⭐', label:'Platos Insignia', orden:12, compact:false },
+      { id:'almuerzos', area:'cocina', emoji:'🍲', label:'Almuerzos', orden:13, compact:false },
+      { id:'acompanamientos', area:'cocina', emoji:'🍟', label:'Acompañamientos', orden:14, compact:true },
+      { id:'menu_infantil', area:'cocina', emoji:'🧒', label:'Menú Infantil', orden:15, compact:false },
+      { id:'postres', area:'cocina', emoji:'🍮', label:'Postres', orden:16, compact:false }
     ];
+  }
+  if(!Array.isArray(S.carta)) {
+    S.carta = [];
   }
   if(!S.carousel) S.carousel = [];
   if(!S.galeria) S.galeria = [];
@@ -1078,38 +1076,69 @@ function renderCmsSection(){
       </div>
     `;
   } else if(currentCmsSection === 'carta'){
+    const sinPrecioCount = S.carta.filter(i => i.precio === null || i.precio === undefined || i.precio === '' || Number(i.precio) <= 0).length;
+    const compactIds = new Set(S.carta_categorias.filter(c => c.compact).map(c => c.id));
+    const sinDescCount = S.carta.filter(i => !compactIds.has(i.cat) && !(i.desc || '').trim()).length;
+    const orderedCats = [...S.carta_categorias].sort((a,b) => (a.orden||999)-(b.orden||999));
+    const barraCats = orderedCats.filter(c => c.area === 'barra');
+    const cocinaCats = orderedCats.filter(c => c.area === 'cocina');
+
     p.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:12px;margin-bottom:14px;">
         <div>
-          <div class="cms-sec-title">🍽️ Carta Digital & Platos</div>
-          <div class="cms-sec-desc">Modifica nombres, descripciones, precios y fotos de tus productos.</div>
+          <div class="cms-sec-title">🍽️ Carta Digital & Platos (${S.carta.length})</div>
+          <div class="cms-sec-desc">Edita nombres, títulos de categorías, precios, descripciones, visibilidad y fotos. Presiona <b>Publicar en vivo</b> al terminar.</div>
         </div>
-        <button class="tb-btn publish" onclick="addCartaItem()">+ Nuevo Plato</button>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="tb-btn site" onclick="toggleCatsPanel()">🏷️ Categorías y Títulos</button>
+          <button class="tb-btn publish" onclick="addCartaItem()">+ Nuevo Plato</button>
+        </div>
       </div>
-      <div id="cartaItemsList">
-        ${S.carta.map((item, idx) => `
-          <div class="card-item">
-            <div style="display:grid;grid-template-columns:1fr 120px 140px 40px;gap:10px;align-items:center;margin-bottom:8px;">
-              <input class="form-input" value="${item.nombre || ''}" placeholder="Nombre plato/trago" oninput="S.carta[${idx}].nombre=this.value">
-              <input class="form-input" type="number" value="${item.precio || ''}" placeholder="Precio CLP" oninput="S.carta[${idx}].precio=Number(this.value)">
-              <select class="form-input" onchange="S.carta[${idx}].cat=this.value">
-                <option value="tragos" ${item.cat==='tragos'?'selected':''}>Tragos</option>
-                <option value="tablas" ${item.cat==='tablas'?'selected':''}>Tablas</option>
-                <option value="cocina" ${item.cat==='cocina'?'selected':''}>Cocina</option>
-                <option value="cervezas" ${item.cat==='cervezas'?'selected':''}>Cervezas</option>
-                <option value="postres_bebidas" ${item.cat==='postres_bebidas'?'selected':''}>Postres & Bebidas</option>
-              </select>
-              <button class="btn-action del" onclick="removeCartaItem(${idx})">🗑️</button>
-            </div>
-            <textarea class="form-textarea" placeholder="Descripción de ingredientes..." oninput="S.carta[${idx}].desc=this.value" style="min-height:50px;">${item.desc || ''}</textarea>
-            <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
-              <input class="form-input" value="${item.foto || ''}" placeholder="URL de la foto o sube abajo" oninput="S.carta[${idx}].foto=this.value" style="flex:1;">
-              <button class="tb-btn site" onclick="triggerFileUpload('carta', ${idx})">📁 Subir Foto</button>
-            </div>
-          </div>
-        `).join('')}
+
+      <div id="catsManagerPanel" style="display:${_showCatsPanel?'block':'none'};background:rgba(255,255,255,0.03);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:16px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <strong style="color:var(--p);font-size:13px;">🏷️ Editar nombres, emojis y área de las categorías (${S.carta_categorias.length})</strong>
+          <button class="tb-btn publish" style="padding:5px 10px;font-size:11px;" onclick="addCartaCategoria()">+ Nueva Categoría</button>
+        </div>
+        <div style="display:grid;gap:8px;">
+          ${orderedCats.map(c => {
+            const realIdx = S.carta_categorias.findIndex(x => x.id === c.id);
+            const count = S.carta.filter(i => i.cat === c.id).length;
+            return `
+              <div style="display:grid;grid-template-columns:56px 1fr 110px 64px 36px;gap:8px;align-items:center;">
+                <input class="form-input" value="${escAttr(c.emoji || '🍽️')}" oninput="S.carta_categorias[${realIdx}].emoji=this.value" style="text-align:center;">
+                <input class="form-input" value="${escAttr(c.label || '')}" placeholder="Título visible" oninput="S.carta_categorias[${realIdx}].label=this.value">
+                <select class="form-input" onchange="S.carta_categorias[${realIdx}].area=this.value;syncCartaAreas('${escAttr(c.id)}',this.value);">
+                  <option value="barra" ${c.area==='barra'?'selected':''}>🍸 Barra</option>
+                  <option value="cocina" ${c.area==='cocina'?'selected':''}>🍽️ Cocina</option>
+                </select>
+                <span style="font-size:11px;color:var(--tm);text-align:center;">${count} ítems</span>
+                <button class="btn-action del" title="Eliminar si está vacía" onclick="removeCartaCategoria(${realIdx})">🗑️</button>
+              </div>
+            `;
+          }).join('')}
+        </div>
       </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;align-items:center;">
+        <select class="form-input" style="width:auto;min-width:130px;" onchange="_cartaFilterArea=this.value;_cartaFilterCat='todas';renderCmsSection();">
+          <option value="todas" ${_cartaFilterArea==='todas'?'selected':''}>Todas las áreas</option>
+          <option value="barra" ${_cartaFilterArea==='barra'?'selected':''}>🍸 Barra</option>
+          <option value="cocina" ${_cartaFilterArea==='cocina'?'selected':''}>🍽️ Cocina</option>
+        </select>
+        <select class="form-input" style="width:auto;min-width:190px;" onchange="_cartaFilterCat=this.value;renderCmsSection();">
+          <option value="todas">Todas las categorías</option>
+          ${(_cartaFilterArea==='todas'||_cartaFilterArea==='barra') ? `<optgroup label="🍸 Barra">${barraCats.map(c => `<option value="${escAttr(c.id)}" ${_cartaFilterCat===c.id?'selected':''}>${escAttr(c.emoji||'')} ${escAttr(c.label)}</option>`).join('')}</optgroup>` : ''}
+          ${(_cartaFilterArea==='todas'||_cartaFilterArea==='cocina') ? `<optgroup label="🍽️ Cocina">${cocinaCats.map(c => `<option value="${escAttr(c.id)}" ${_cartaFilterCat===c.id?'selected':''}>${escAttr(c.emoji||'')} ${escAttr(c.label)}</option>`).join('')}</optgroup>` : ''}
+        </select>
+        <input class="form-input" style="flex:1;min-width:170px;" id="adminCartaSearch" value="${escAttr(_cartaSearch)}" placeholder="Buscar plato, trago o ingrediente..." oninput="_cartaSearch=this.value;renderCartaFilteredList();">
+        <button class="tb-btn ${_cartaOnlyNoPrice?'publish':'site'}" style="font-size:11px;" onclick="_cartaOnlyNoPrice=!_cartaOnlyNoPrice;_cartaOnlyNoDesc=false;renderCmsSection();">💰 Sin precio (${sinPrecioCount})</button>
+        <button class="tb-btn ${_cartaOnlyNoDesc?'publish':'site'}" style="font-size:11px;" onclick="_cartaOnlyNoDesc=!_cartaOnlyNoDesc;_cartaOnlyNoPrice=false;renderCmsSection();">📝 Sin descripción (${sinDescCount})</button>
+      </div>
+      <div id="cartaCountInfo" style="font-size:12px;color:var(--tm);margin-bottom:10px;"></div>
+      <div id="cartaItemsList"></div>
     `;
+    renderCartaFilteredList();
   } else if(currentCmsSection === 'carrusel'){
     p.innerHTML = `
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
@@ -1168,6 +1197,11 @@ function renderCmsSection(){
               <input class="form-input" value="${ev.genero || ''}" placeholder="Género / Subtítulo" oninput="S.eventos[${idx}].genero=this.value">
               <input class="form-input" value="${ev.link || ''}" placeholder="Link FilaCero o Instagram" oninput="S.eventos[${idx}].link=this.value">
             </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:8px;">
+              <input class="form-input" value="${ev.price || ''}" placeholder="Precio (ej: $10.000 o Entrada liberada)" oninput="S.eventos[${idx}].price=this.value">
+              <input class="form-input" value="${ev.badge || ''}" placeholder="Etiqueta (ej: ¡PRÓXIMO!, AGOTADO)" oninput="S.eventos[${idx}].badge=this.value">
+              <input class="form-input" value="${ev.btn || ''}" placeholder="Texto del botón (ej: Comprar entradas)" oninput="S.eventos[${idx}].btn=this.value">
+            </div>
             <textarea class="form-textarea" placeholder="Descripción del evento..." oninput="S.eventos[${idx}].desc=this.value" style="min-height:50px;">${ev.desc || ''}</textarea>
             <div style="display:flex;gap:10px;align-items:center;margin-top:8px;">
               <input class="form-input" value="${ev.flyer || ''}" placeholder="URL del Flyer" oninput="S.eventos[${idx}].flyer=this.value" style="flex:1;">
@@ -1221,8 +1255,129 @@ function renderCmsSection(){
 }
 
 /* ── HELPERS CMS ── */
+let _cartaFilterArea = 'todas';
+let _cartaFilterCat = 'todas';
+let _cartaSearch = '';
+let _cartaOnlyNoPrice = false;
+let _cartaOnlyNoDesc = false;
+let _showCatsPanel = false;
+
+function escAttr(str){
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function toggleCatsPanel(){
+  _showCatsPanel = !_showCatsPanel;
+  renderCmsSection();
+}
+
+function syncCartaAreas(catId, newArea){
+  S.carta.forEach(it => { if(it.cat === catId) it.area = newArea; });
+}
+
+function addCartaCategoria(){
+  const label = prompt('Nombre de la nueva categoría (ej: Cervezas & Schops):');
+  if(!label || !label.trim()) return;
+  const slug = label.trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'') || ('cat_' + Date.now());
+  const id = S.carta_categorias.some(c => c.id === slug) ? slug + '_' + Date.now().toString().slice(-3) : slug;
+  const nextOrden = S.carta_categorias.reduce((m, c) => Math.max(m, c.orden || 0), 0) + 1;
+  S.carta_categorias.push({ id, area: _cartaFilterArea === 'cocina' ? 'cocina' : 'barra', emoji: '🍽️', label: label.trim(), orden: nextOrden, compact: false });
+  _showCatsPanel = true;
+  renderCmsSection();
+  showToast('Categoría creada. Recuerda presionar Publicar en vivo.');
+}
+
+function removeCartaCategoria(idx){
+  const c = S.carta_categorias[idx];
+  if(!c) return;
+  const used = S.carta.filter(i => i.cat === c.id).length;
+  if(used > 0){
+    showToast(`No se puede borrar "${c.label}": tiene ${used} productos asignados`, 'err');
+    return;
+  }
+  S.carta_categorias.splice(idx, 1);
+  if(_cartaFilterCat === c.id) _cartaFilterCat = 'todas';
+  renderCmsSection();
+}
+
+function renderCartaFilteredList(){
+  const listEl = document.getElementById('cartaItemsList');
+  const infoEl = document.getElementById('cartaCountInfo');
+  if(!listEl) return;
+
+  const q = (_cartaSearch || '').trim().toLowerCase();
+  const compactIds = new Set(S.carta_categorias.filter(c => c.compact).map(c => c.id));
+  const orderedCats = [...S.carta_categorias].sort((a,b) => (a.orden||999)-(b.orden||999));
+  const catById = Object.fromEntries(orderedCats.map(c => [c.id, c]));
+  const barraCats = orderedCats.filter(c => c.area === 'barra');
+  const cocinaCats = orderedCats.filter(c => c.area === 'cocina');
+
+  const matches = S.carta
+    .map((item, idx) => ({ item, idx }))
+    .filter(({ item }) => {
+      const area = item.area || (catById[item.cat] && catById[item.cat].area) || 'barra';
+      if(_cartaFilterArea !== 'todas' && area !== _cartaFilterArea) return false;
+      if(_cartaFilterCat !== 'todas' && item.cat !== _cartaFilterCat) return false;
+      if(_cartaOnlyNoPrice && !(item.precio === null || item.precio === undefined || item.precio === '' || Number(item.precio) <= 0)) return false;
+      if(_cartaOnlyNoDesc && (compactIds.has(item.cat) || (item.desc || '').trim() !== '')) return false;
+      if(q){
+        const hay = `${item.nombre||''} ${item.desc||''} ${item.subgrupo||''}`.toLowerCase();
+        if(!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+  if(infoEl) infoEl.textContent = `Mostrando ${matches.length} de ${S.carta.length} productos`;
+  if(!matches.length){
+    listEl.innerHTML = `<div style="text-align:center;padding:30px;color:var(--tm);border:1px dashed var(--bd);border-radius:12px;">Sin productos para ese filtro.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = matches.map(({ item, idx }) => {
+    const visible = item.disponible !== false;
+    const priceVal = (item.precio === null || item.precio === undefined || item.precio === '') ? '' : item.precio;
+    const catSelectOpts =
+      `<optgroup label="🍸 Barra">${barraCats.map(c => `<option value="${escAttr(c.id)}" ${item.cat===c.id?'selected':''}>${escAttr(c.emoji||'')} ${escAttr(c.label)}</option>`).join('')}</optgroup>` +
+      `<optgroup label="🍽️ Cocina">${cocinaCats.map(c => `<option value="${escAttr(c.id)}" ${item.cat===c.id?'selected':''}>${escAttr(c.emoji||'')} ${escAttr(c.label)}</option>`).join('')}</optgroup>`;
+    return `
+      <div class="card-item" style="${visible ? '' : 'opacity:0.6;'}">
+        <div style="display:grid;grid-template-columns:1fr 120px 190px 88px 38px;gap:8px;align-items:center;margin-bottom:8px;">
+          <input class="form-input" value="${escAttr(item.nombre || '')}" placeholder="Nombre plato/trago" oninput="S.carta[${idx}].nombre=this.value">
+          <input class="form-input" type="number" value="${escAttr(priceVal)}" placeholder="Consultar" oninput="S.carta[${idx}].precio=this.value===''?null:Number(this.value)">
+          <select class="form-input" onchange="S.carta[${idx}].cat=this.value;const cc=S.carta_categorias.find(x=>x.id===this.value);if(cc)S.carta[${idx}].area=cc.area;">
+            ${catSelectOpts}
+          </select>
+          <button class="btn-action ${visible?'confirm':'cancel'}" onclick="S.carta[${idx}].disponible=${visible?'false':'true'};renderCartaFilteredList();">${visible?'✅ Visible':'🚫 Oculto'}</button>
+          <button class="btn-action del" onclick="removeCartaItem(${idx})">🗑️</button>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 160px 160px;gap:8px;margin-bottom:8px;">
+          <textarea class="form-textarea" placeholder="Descripción de ingredientes..." oninput="S.carta[${idx}].desc=this.value" style="min-height:44px;">${escAttr(item.desc || '')}</textarea>
+          <input class="form-input" value="${escAttr(item.subgrupo || '')}" placeholder="Subgrupo (opc.)" oninput="S.carta[${idx}].subgrupo=this.value">
+          <input class="form-input" value="${escAttr(item.badge || '')}" placeholder="Etiqueta (opc.)" oninput="S.carta[${idx}].badge=this.value">
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          ${item.foto ? `<img src="${escAttr(item.foto)}" alt="" style="width:40px;height:40px;object-fit:cover;border-radius:8px;border:1px solid var(--bd);">` : ''}
+          <input class="form-input" value="${escAttr(item.foto || '')}" placeholder="URL de la foto o sube abajo" oninput="S.carta[${idx}].foto=this.value" style="flex:1;">
+          <button class="tb-btn site" onclick="triggerFileUpload('carta', ${idx})">📁 Subir Foto</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
 function addCartaItem(){
-  S.carta.unshift({ id: 'item_' + Date.now(), cat:'tragos', nombre:'', desc:'', precio:4900, badge:'', foto:'' });
+  const defaultCat = _cartaFilterCat !== 'todas'
+    ? _cartaFilterCat
+    : ((S.carta_categorias[0] && S.carta_categorias[0].id) || 'cocteleria_clasica');
+  const catObj = S.carta_categorias.find(c => c.id === defaultCat);
+  S.carta.unshift({ id: 'item_' + Date.now(), cat: defaultCat, area: (catObj && catObj.area) || 'barra', subgrupo: '', nombre:'', desc:'', precio:null, badge:'', foto:'', disponible:true });
+  _cartaOnlyNoPrice = false;
+  _cartaOnlyNoDesc = false;
   renderCmsSection();
 }
 function removeCartaItem(idx){
@@ -1238,7 +1393,7 @@ function removeGaleriaFoto(idx){
   renderCmsSection();
 }
 function addEventoItem(){
-  S.eventos.unshift({ flyer:'', name:'Nuevo Show', genero:'Música en Vivo', fecha:'Viernes 21:00', hora:'21:00', price:'Ver FilaCero', badge:'EN VIVO', tag:'musica', desc:'', btn:'Entradas FilaCero', link:'https://www.filacero.com/' });
+  S.eventos.unshift({ flyer:'', name:'Nuevo Show', genero:'Música en Vivo', fecha:'Viernes 21:00', hora:'21:00', price:'', badge:'¡PRÓXIMO!', tag:'musica', desc:'', btn:'Más información', link:'' });
   renderCmsSection();
 }
 function removeEventoItem(idx){
@@ -1260,20 +1415,38 @@ function triggerFileUpload(target, idx=null){
 document.getElementById('cmsFileInput').addEventListener('change', async function(e){
   const file = e.target.files[0];
   if(!file) return;
-  showToast('⏳ Procesando imagen...', 'info');
+  showToast('⏳ Optimizando y subiendo imagen...', 'info');
   try {
-    const compressedUrl = await fileToCompressedDataUrl(file, 1000, 0.72);
+    const compressedUrl = await fileToCompressedDataUrl(file, 1200, 0.82);
+    let finalUrl = compressedUrl;
+    try {
+      const token = localStorage.getItem('lola_token');
+      const resp = await fetch(API + '/api/admin/upload-image', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+        body: JSON.stringify({ dataUrl: compressedUrl, target: _uploadTarget }),
+      });
+      const json = await resp.json();
+      if (resp.ok && json.ok && json.url) {
+        finalUrl = json.url;
+      } else {
+        showToast('⚠️ Subida directa falló; usando imagen local temporal', 'info');
+      }
+    } catch(_netErr) {
+      showToast('⚠️ Sin conexión a imgproxy; usando imagen local temporal', 'info');
+    }
+
     if(_uploadTarget === 'carta' && _uploadIdx !== null){
-      S.carta[_uploadIdx].foto = compressedUrl;
+      S.carta[_uploadIdx].foto = finalUrl;
     } else if(_uploadTarget === 'evento' && _uploadIdx !== null){
-      S.eventos[_uploadIdx].flyer = compressedUrl;
+      S.eventos[_uploadIdx].flyer = finalUrl;
     } else if(_uploadTarget === 'carousel'){
-      S.carousel.push({ src: compressedUrl });
+      S.carousel.push({ src: finalUrl });
     } else if(_uploadTarget === 'galeria'){
-      S.galeria.push({ src: compressedUrl, caption: '' });
+      S.galeria.push({ src: finalUrl, caption: '' });
     }
     renderCmsSection();
-    showToast('✅ Imagen procesada y lista para publicar');
+    showToast('✅ Imagen lista (recuerda Publicar en vivo)');
   } catch(err){
     showToast('Error procesando imagen', 'err');
   }

@@ -100,7 +100,7 @@ body::before {
   background-color: #08080c;
   background-image: 
     linear-gradient(180deg, rgba(8, 8, 12, 0.85) 0%, rgba(8, 8, 12, 0.92) 100%),
-    url('assets/fondo_oficial.png');
+    url('assets/fondo_oficial.webp');
   background-size: cover, 480px;
   background-repeat: no-repeat, repeat;
   background-position: center center;
@@ -599,6 +599,127 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   color:var(--p);
   letter-spacing:0.5px;
 }
+.dish-price-consultar{
+  font-family:var(--fb);
+  font-size:0.85rem;
+  font-weight:800;
+  color:var(--tm);
+  background:rgba(255,255,255,0.06);
+  border:1px solid var(--bd);
+  padding:3px 10px;
+  border-radius:8px;
+  letter-spacing:0.2px;
+}
+
+/* ── SELECTOR DE ÁREA (TODO / BARRA / COCINA) ── */
+.area-tabs{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  padding:0 16px 14px;
+  max-width:720px;
+  margin:0 auto;
+}
+.area-tab{
+  flex:1;
+  min-height:46px;
+  padding:0 14px;
+  background:var(--bg-card);
+  border:2px solid var(--bd);
+  color:#FFFFFF;
+  border-radius:14px;
+  font-size:0.95rem;
+  font-weight:800;
+  font-family:var(--ft);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  transition:all .2s;
+  white-space:nowrap;
+}
+.area-tab:hover{border-color:var(--p);}
+.area-tab.active{
+  background:var(--s);
+  color:#FFFFFF;
+  border-color:var(--s);
+  box-shadow:0 4px 16px rgba(225,14,137,0.35);
+}
+
+/* ── ENCABEZADOS DE SECCIÓN / SUBGRUPO ── */
+.cat-section-header{
+  grid-column:1 / -1;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:18px;
+  padding:10px 4px 6px;
+  border-bottom:2px solid rgba(0,250,221,0.35);
+}
+.cat-section-header:first-child{margin-top:0;}
+.cat-section-title{
+  font-family:var(--ft);
+  font-size:1.25rem;
+  font-weight:900;
+  color:var(--p);
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.cat-section-count{
+  font-size:0.78rem;
+  font-weight:800;
+  color:var(--tm);
+  background:rgba(255,255,255,0.06);
+  padding:2px 9px;
+  border-radius:999px;
+  white-space:nowrap;
+}
+.subgrupo-header{
+  grid-column:1 / -1;
+  font-family:var(--ft);
+  font-size:0.92rem;
+  font-weight:800;
+  letter-spacing:0.6px;
+  text-transform:uppercase;
+  color:#FFFFFF;
+  opacity:0.9;
+  margin-top:8px;
+  padding:4px 2px 0;
+}
+.dish-card.no-photo .dish-name{
+  min-height:auto;
+  -webkit-line-clamp:3;
+}
+.dish-card.compact-row{
+  flex-direction:row;
+  align-items:center;
+  justify-content:space-between;
+  padding:11px 14px;
+  border-radius:14px;
+  gap:10px;
+}
+.dish-card.compact-row .dish-name{
+  font-size:0.96rem;
+  min-height:auto;
+  -webkit-line-clamp:2;
+}
+.dish-card.compact-row .dish-footer{
+  margin-top:0;
+  padding-top:0;
+  border-top:none;
+  flex-shrink:0;
+}
+.dish-card.compact-row .dish-price{
+  font-size:1.08rem;
+}
+.dish-card .dish-desc{
+  -webkit-line-clamp:4;
+}
+.list-1col .dish-card .dish-desc{
+  -webkit-line-clamp:unset;
 }
 
 /* ── TOAST ACCESIBLE ── */
@@ -721,14 +842,16 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   </div>
 </div>
 
-<!-- ── CATEGORÍAS (PILLS GRANDES) ── -->
-<nav class="categories-slider" aria-label="Categorías del menú">
+<!-- ── SELECTOR DE ÁREA (TODO / BARRA / COCINA) ── -->
+<div class="area-tabs" role="tablist" aria-label="Filtrar por área">
+  <button class="area-tab active" data-area="todos" onclick="filterArea('todos', this)" role="tab" aria-selected="true">🌟 Todo</button>
+  <button class="area-tab" data-area="barra" onclick="filterArea('barra', this)" role="tab" aria-selected="false">🍸 Barra</button>
+  <button class="area-tab" data-area="cocina" onclick="filterArea('cocina', this)" role="tab" aria-selected="false">🍽️ Cocina</button>
+</div>
+
+<!-- ── CATEGORÍAS (DINÁMICAS DESDE CMS) ── -->
+<nav class="categories-slider" id="categoriesSlider" aria-label="Categorías del menú">
   <button class="cat-btn active" onclick="filterCategory('todos', this)">🌟 Todos</button>
-  <button class="cat-btn" onclick="filterCategory('tragos', this)">🍹 Tragos de la Casa</button>
-  <button class="cat-btn" onclick="filterCategory('tablas', this)">🥩 Tablas & Piqueos</button>
-  <button class="cat-btn" onclick="filterCategory('cocina', this)">🍲 Cocina Chilena</button>
-  <button class="cat-btn" onclick="filterCategory('cervezas', this)">🍺 Cervezas & Schops</button>
-  <button class="cat-btn" onclick="filterCategory('postres_bebidas', this)">🍨 Bebidas & Postres</button>
 </nav>
 
 <!-- ── BARRA DE CONTROL DE VISTA (2 COLUMNAS VS 1 COLUMNA) ── -->
@@ -768,47 +891,74 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
 <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
 <script>
-/* ── CATÁLOGO CARTA ── */
-const CARTA_DEFAULT = [
-  // TRAGOS DE LA CASA
-  { id:'t1', cat:'tragos', nombre:'Terremoto La Comadre', desc:'Pipeño artesanal dulce, helado de piña premium, fernet y toque especial de granadina.', precio:5500, badge:'DESTACADO', foto:'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=600&q=80' },
-  { id:'t2', cat:'tragos', nombre:'La Lola Especial', desc:'Pisco añejo macerado con frutos rojos de estación, maracuyá, menta fresca y tónica.', precio:6200, badge:'DE LA CASA', foto:'https://images.unsplash.com/photo-1514362545857-3bc16c4c7d1b?auto=format&fit=crop&w=600&q=80' },
-  { id:'t3', cat:'tragos', nombre:'Terremoto Tradicional', desc:'El clásico campesino con pipeño dulce, helado de piña y jarabe de granadina.', precio:4900, badge:'CLÁSICO', foto:'https://images.unsplash.com/photo-1544145945-f90425340c7e?auto=format&fit=crop&w=600&q=80' },
-  { id:'t4', cat:'tragos', nombre:'Mojito Chileno de Pisco', desc:'Pisco blanco chileno, limón sutil, hierbabuena fresca, azúcar y toque de ginger ale.', precio:5900, badge:'', foto:'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=600&q=80' },
-  { id:'t5', cat:'tragos', nombre:'Piscola Mistral / Alto 35°', desc:'Vaso largo con abundante hielo, 2 medidas de pisco y bebida Coca-Cola o Sprite.', precio:4500, badge:'FAVORITO', foto:'https://images.unsplash.com/photo-1527661591475-527312dd65f5?auto=format&fit=crop&w=600&q=80' },
-  { id:'t6', cat:'tragos', nombre:'Pisco Sour Artesanal', desc:'Limón de pica fresco, pisco aromático chileno, goma y gotas de amargo de angostura.', precio:4900, badge:'', foto:'https://images.unsplash.com/photo-1560512823-829485b8bf24?auto=format&fit=crop&w=600&q=80' },
-
-  // TABLAS & PIQUEOS
-  { id:'tb1', cat:'tablas', nombre:'Tabla La Comadre (Para 3-4)', desc:'Carne mechada jugosa, prietas artesanales, papas rústicas crujientes, queso fundido y pebre cuchareado.', precio:16900, badge:'RECOMENDADO', foto:'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?auto=format&fit=crop&w=600&q=80' },
-  { id:'tb2', cat:'tablas', nombre:'Pichanga Caliente', desc:'Carne mechada, vienesas del sur, queso mantecoso fundido, huevo duro, aceitunas y papas fritas.', precio:14900, badge:'', foto:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' },
-  { id:'tb3', cat:'tablas', nombre:'Chorrillana Porteña Tradicional', desc:'Lomo salteado a la plancha con cebolla caramelizada, huevos fritos y base de papas crujientes.', precio:15500, badge:'IMPERDIBLE', foto:'https://images.unsplash.com/photo-1576107232684-1279f3908594?auto=format&fit=crop&w=600&q=80' },
-  { id:'tb4', cat:'tablas', nombre:'Tabla de Empanaditas (6 un.)', desc:'3 de pino de vacuno bien jugoso y 3 de queso fundido con camarón.', precio:8900, badge:'', foto:'https://images.unsplash.com/photo-1628840042765-356cda07504e?auto=format&fit=crop&w=600&q=80' },
-
-  // COCINA CHILENA
-  { id:'c0', cat:'cocina', nombre:'Sopa del Día (Sopa de Pollo)', desc:'Reconfortante caldo casero con tierna presa de pollo, verduras de estación, fideos y toque criollo.', precio:3500, badge:'🔥 PROMO SEMANA', foto:'https://images.unsplash.com/photo-1547592166-23ac45744acd?auto=format&fit=crop&w=600&q=80' },
-  { id:'c1', cat:'cocina', nombre:'Costillar Campesino al Horno', desc:'Costillar macerado en vino tinto y ají color, acompañado de puré rústico al merkén.', precio:12500, badge:'PLATO ESTRELLA', foto:'https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&w=600&q=80' },
-  { id:'c2', cat:'cocina', nombre:'Pastel de Choclo Tradicional', desc:'Choclo tierno pastelero, pino de vacuno, presa de pollo, aceitunas y huevo duro gratinado.', precio:10900, badge:'TRADICIÓN', foto:'https://images.unsplash.com/photo-1565299585323-38d6b0865b47?auto=format&fit=crop&w=600&q=80' },
-  { id:'c3', cat:'cocina', nombre:'Cazuela de Vacuno', desc:'Corte de osobuco tierno, choclo dulce, zapallo camote, porotos verdes y caldo humeante.', precio:9900, badge:'', foto:'https://images.unsplash.com/photo-1603105037880-880cd4edfb0d?auto=format&fit=crop&w=600&q=80' },
-  { id:'c4', cat:'cocina', nombre:'Reineta a la Plancha', desc:'Pescado fresco sellado a la plancha con agregado a elección (papas fritas, arroz o ensalada chilena).', precio:11900, badge:'', foto:'https://images.unsplash.com/photo-1519708227418-c8fd9a32b7a2?auto=format&fit=crop&w=600&q=80' },
-
-  // CERVEZAS & SCHOPS
-  { id:'cv1', cat:'cervezas', nombre:'Schop Kross Golden 500cc', desc:'Cerveza artesanal rubia en barril bien helada con espuma cremosa.', precio:4200, badge:'BARRIL', foto:'https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=600&q=80' },
-  { id:'cv2', cat:'cervezas', nombre:'Schop Austral Calafate 500cc', desc:'La clásica patagónica con sabor a calafate recién tirada de schopera.', precio:4500, badge:'BARRIL', foto:'https://images.unsplash.com/photo-1535958636474-b021ee887b13?auto=format&fit=crop&w=600&q=80' },
-  { id:'cv3', cat:'cervezas', nombre:'Corona Extra 330cc', desc:'Botella individual servida con rodaja de limón sutil.', precio:3200, badge:'', foto:'https://images.unsplash.com/photo-1584225064785-c62a8b43d148?auto=format&fit=crop&w=600&q=80' },
-  { id:'cv4', cat:'cervezas', nombre:'Kunstmann Torobayo 330cc', desc:'Cerveza ámbar artesanal valdiviana con notas a caramelo y malta tostada.', precio:3800, badge:'', foto:'https://images.unsplash.com/photo-1567696911980-2eed69a46042?auto=format&fit=crop&w=600&q=80' },
-
-  // BEBIDAS & POSTRES
-  { id:'p1', cat:'postres_bebidas', nombre:'Mote con Huesillo Tradicional', desc:'Vaso de 500cc con dos huesillos grandes, jugo acaramelado y mote de trigo tierno.', precio:3500, badge:'CASERO', foto:'https://images.unsplash.com/photo-1563227812-0ea4c22e6cc8?auto=format&fit=crop&w=600&q=80' },
-  { id:'p2', cat:'postres_bebidas', nombre:'Leche Asada de la Casa', desc:'Receta de la abuela con abundante caramelo rubio brillante y vainilla.', precio:3800, badge:'CASERO', foto:'https://images.unsplash.com/photo-1587314168485-3236d6710814?auto=format&fit=crop&w=600&q=80' },
-  { id:'p3', cat:'postres_bebidas', nombre:'Bebida en Lata 350cc', desc:'Coca-Cola, Coca-Cola Zero, Sprite o Fanta bien fría.', precio:2000, badge:'', foto:'https://images.unsplash.com/photo-1622483767028-3f66f32aef97?auto=format&fit=crop&w=600&q=80' },
-  { id:'p4', cat:'postres_bebidas', nombre:'Agua Mineral 500cc', desc:'Con o sin gas.', precio:1800, badge:'', foto:'https://images.unsplash.com/photo-1548839140-29a749e1bc4e?auto=format&fit=crop&w=600&q=80' }
+/* ── CATÁLOGO CARTA (DINÁMICO DESDE CMS) ── */
+const CARTA_CATEGORIAS_DEFAULT = [
+  { id:'cocteleria_clasica', area:'barra', emoji:'🍸', label:'Coctelería Clásica', orden:1, compact:false },
+  { id:'spritz', area:'barra', emoji:'🍊', label:'Spritz', orden:2, compact:false },
+  { id:'sour', area:'barra', emoji:'🍋', label:'Sour', orden:3, compact:false },
+  { id:'cocteleria_comadre', area:'barra', emoji:'🌹', label:'Coctelería de la Comadre', orden:4, compact:false },
+  { id:'sin_alcohol', area:'barra', emoji:'🌿', label:'Las Comadres Sobrias · Sin Alcohol', orden:5, compact:false },
+  { id:'jugos_bebidas', area:'barra', emoji:'🥤', label:'Jugos y Bebidas', orden:6, compact:true },
+  { id:'destilados', area:'barra', emoji:'🥃', label:'Destilados y Licores', orden:7, compact:true },
+  { id:'entradas', area:'cocina', emoji:'🥗', label:'Entradas', orden:8, compact:false },
+  { id:'ensaladas', area:'cocina', emoji:'🥬', label:'Ensaladas', orden:9, compact:false },
+  { id:'burgers', area:'cocina', emoji:'🍔', label:'Burgers y Sándwiches', orden:10, compact:false },
+  { id:'tablas', area:'cocina', emoji:'🥩', label:'Tablas para Compartir', orden:11, compact:false },
+  { id:'platos_insignia', area:'cocina', emoji:'⭐', label:'Platos Insignia', orden:12, compact:false },
+  { id:'almuerzos', area:'cocina', emoji:'🍲', label:'Almuerzos', orden:13, compact:false },
+  { id:'acompanamientos', area:'cocina', emoji:'🍟', label:'Acompañamientos', orden:14, compact:true },
+  { id:'menu_infantil', area:'cocina', emoji:'🧒', label:'Menú Infantil', orden:15, compact:false },
+  { id:'postres', area:'cocina', emoji:'🍮', label:'Postres', orden:16, compact:false }
 ];
 
+const CARTA_DEFAULT = [];
+
+let _categories = [...CARTA_CATEGORIAS_DEFAULT];
 let _menuItems = [...CARTA_DEFAULT];
+let _currentArea = 'todos';
 let _currentCat = 'todos';
 let _searchQuery = '';
 
-function formatCLP(n) { return '$' + Number(n).toLocaleString('es-CL'); }
+function escHtml(str) {
+  return String(str == null ? '' : str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function hasValidPrice(p) {
+  return p !== null && p !== undefined && p !== '' && Number(p) > 0;
+}
+
+function formatCLP(n) {
+  return hasValidPrice(n) ? '$' + Number(n).toLocaleString('es-CL') : 'Consultar';
+}
+
+function getOrderedCategories() {
+  return [..._categories].sort((a, b) => (a.orden || 999) - (b.orden || 999));
+}
+
+function renderCategoriesBar() {
+  const slider = document.getElementById('categoriesSlider');
+  if (!slider) return;
+  const visibleItems = _menuItems.filter(i => i.disponible !== false);
+  const cats = getOrderedCategories().filter(c => {
+    const inArea = _currentArea === 'todos' || c.area === _currentArea;
+    const hasItems = visibleItems.some(i => i.cat === c.id);
+    return inArea && hasItems;
+  });
+  if (_currentCat !== 'todos' && !cats.some(c => c.id === _currentCat)) {
+    _currentCat = 'todos';
+  }
+  const allBtn = `<button class="cat-btn ${_currentCat === 'todos' ? 'active' : ''}" onclick="filterCategory('todos', this)">🌟 Todos</button>`;
+  const catBtns = cats.map(c => {
+    const cnt = visibleItems.filter(i => i.cat === c.id).length;
+    return `<button class="cat-btn ${_currentCat === c.id ? 'active' : ''}" onclick="filterCategory('${escHtml(c.id)}', this)">${escHtml(c.emoji || '🍽️')} ${escHtml(c.label)} <span style="opacity:0.7;font-size:0.8em;">(${cnt})</span></button>`;
+  }).join('');
+  slider.innerHTML = allBtn + catBtns;
+}
 
 function toast(msg, isErr=false) {
   const el = document.getElementById('toastMsg');
@@ -890,14 +1040,57 @@ function applyMenuLayout() {
 }
 
 /* ── RENDER DE CARDS DE LA CARTA (VISTA PURA) ── */
+function renderMenuCard(item, isCompactCat) {
+  const photoUrl = item.foto || item.img || '';
+  const priceOk = hasValidPrice(item.precio);
+  const priceHtml = priceOk
+    ? `<span class="dish-price">${formatCLP(item.precio)}</span>`
+    : `<span class="dish-price dish-price-consultar">Consultar</span>`;
+  const isCompact = isCompactCat && !photoUrl && !item.desc;
+
+  if (isCompact) {
+    return `
+      <article class="dish-card compact-row no-photo" aria-label="${escHtml(item.nombre)}">
+        <div class="dish-header">
+          <h3 class="dish-name">${escHtml(item.nombre)}</h3>
+          ${item.badge ? `<span class="dish-badge">${escHtml(item.badge)}</span>` : ''}
+        </div>
+        <div class="dish-footer">${priceHtml}</div>
+      </article>
+    `;
+  }
+
+  return `
+    <article class="dish-card ${photoUrl ? '' : 'no-photo'}" aria-label="${escHtml(item.nombre)}">
+      ${photoUrl ? `
+        <div class="dish-img-box">
+          <img src="${escHtml(photoUrl)}" alt="${escHtml(item.nombre)}" loading="lazy" class="dish-img" onerror="this.parentElement.style.display='none';this.closest('.dish-card').classList.add('no-photo')">
+        </div>
+      ` : ''}
+      <div class="dish-header">
+        <h3 class="dish-name">${escHtml(item.nombre)}</h3>
+        ${item.badge ? `<span class="dish-badge">${escHtml(item.badge)}</span>` : ''}
+      </div>
+      ${item.desc ? `<p class="dish-desc">${escHtml(item.desc)}</p>` : ''}
+      <div class="dish-footer">${priceHtml}</div>
+    </article>
+  `;
+}
+
 function renderMenuCards() {
   const container = document.getElementById('menuCardsContainer');
+  const catById = Object.fromEntries(_categories.map(c => [c.id, c]));
+
   const filtered = _menuItems.filter(item => {
+    if (item.disponible === false) return false;
+    const itemArea = item.area || (catById[item.cat] && catById[item.cat].area) || 'barra';
+    const matchArea = _currentArea === 'todos' || itemArea === _currentArea;
     const matchCat = _currentCat === 'todos' || item.cat === _currentCat;
-    const matchQ = !_searchQuery || 
-      item.nombre.toLowerCase().includes(_searchQuery) || 
-      (item.desc && item.desc.toLowerCase().includes(_searchQuery));
-    return matchCat && matchQ;
+    const matchQ = !_searchQuery ||
+      (item.nombre || '').toLowerCase().includes(_searchQuery) ||
+      (item.desc || '').toLowerCase().includes(_searchQuery) ||
+      (item.subgrupo || '').toLowerCase().includes(_searchQuery);
+    return matchArea && matchCat && matchQ;
   });
 
   const countEl = document.getElementById('viewCountLabel');
@@ -916,26 +1109,53 @@ function renderMenuCards() {
     return;
   }
 
-  container.innerHTML = filtered.map(item => {
-    const photoUrl = item.foto || item.img || '';
-    return `
-      <article class="dish-card" aria-label="${item.nombre}">
-        ${photoUrl ? `
-          <div class="dish-img-box">
-            <img src="${photoUrl}" alt="${item.nombre}" loading="lazy" class="dish-img" onerror="this.parentElement.style.display='none'">
-          </div>
-        ` : ''}
-        <div class="dish-header">
-          <h3 class="dish-name">${item.nombre}</h3>
-          ${item.badge ? `<span class="dish-badge">${item.badge}</span>` : ''}
-        </div>
-        <p class="dish-desc">${item.desc || ''}</p>
-        <div class="dish-footer">
-          <span class="dish-price">${formatCLP(item.precio)}</span>
-        </div>
-      </article>
+  const orderedCats = getOrderedCategories();
+  const knownIds = new Set(orderedCats.map(c => c.id));
+  const extraCats = [...new Set(filtered.map(i => i.cat).filter(id => id && !knownIds.has(id)))]
+    .map((id, idx) => ({ id, area: 'barra', emoji: '🍽️', label: id, orden: 900 + idx, compact: false }));
+  const allCats = [...orderedCats, ...extraCats];
+
+  let html = '';
+  for (const cat of allCats) {
+    const groupItems = filtered.filter(i => i.cat === cat.id);
+    if (!groupItems.length) continue;
+
+    html += `
+      <div class="cat-section-header">
+        <h2 class="cat-section-title"><span>${escHtml(cat.emoji || '🍽️')}</span><span>${escHtml(cat.label)}</span></h2>
+        <span class="cat-section-count">${groupItems.length}</span>
+      </div>
     `;
-  }).join('');
+
+    const hasSubgroups = groupItems.some(i => i.subgrupo);
+    if (hasSubgroups) {
+      const subOrder = [];
+      for (const it of groupItems) {
+        const key = it.subgrupo || '';
+        if (!subOrder.includes(key)) subOrder.push(key);
+      }
+      for (const sg of subOrder) {
+        if (sg) html += `<div class="subgrupo-header">${escHtml(sg)}</div>`;
+        html += groupItems.filter(i => (i.subgrupo || '') === sg).map(it => renderMenuCard(it, !!cat.compact)).join('');
+      }
+    } else {
+      html += groupItems.map(it => renderMenuCard(it, !!cat.compact)).join('');
+    }
+  }
+
+  container.innerHTML = html;
+}
+
+function filterArea(area, btn) {
+  _currentArea = area;
+  _currentCat = 'todos';
+  document.querySelectorAll('.area-tab').forEach(b => {
+    const active = b === btn;
+    b.classList.toggle('active', active);
+    b.setAttribute('aria-selected', active ? 'true' : 'false');
+  });
+  renderCategoriesBar();
+  renderMenuCards();
 }
 
 function filterCategory(cat, btn) {
@@ -954,21 +1174,27 @@ function handleMenuSearch(val) {
 async function initApp() {
   loadSavedState();
 
-  // Cargar catálogo actualizado desde CMS si está disponible
+  // Cargar catálogo actualizado desde CMS
   try {
     const API = window.location.origin;
     const res = await fetch(API + '/api/content');
     const result = await res.json();
-    if (result.ok && result.data && result.data.carta && result.data.carta.length > 0) {
-      _menuItems = result.data.carta;
-    }
-    if (result.ok && result.data && result.data.eventos && Array.isArray(result.data.eventos)) {
-      const susp = result.data.eventos.find(e => e.estado === 'suspendido' || (e.badge || '').toUpperCase().includes('SUSPENDIDO'));
-      const bannerEl = document.getElementById('lolaEventBanner');
-      if (bannerEl) bannerEl.style.display = susp ? 'block' : 'none';
+    if (result.ok && result.data) {
+      if (Array.isArray(result.data.carta_categorias) && result.data.carta_categorias.length > 0) {
+        _categories = result.data.carta_categorias;
+      }
+      if (Array.isArray(result.data.carta) && result.data.carta.length > 0) {
+        _menuItems = result.data.carta;
+      }
+      if (Array.isArray(result.data.eventos)) {
+        const susp = result.data.eventos.find(e => e.estado === 'suspendido' || (e.badge || '').toUpperCase().includes('SUSPENDIDO'));
+        const bannerEl = document.getElementById('lolaEventBanner');
+        if (bannerEl) bannerEl.style.display = susp ? 'block' : 'none';
+      }
     }
   } catch(e) {}
 
+  renderCategoriesBar();
   renderMenuCards();
 }
 
