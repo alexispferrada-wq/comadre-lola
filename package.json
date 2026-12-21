@@ -1,18 +1,13 @@
 {
-  "name": "lacomadrelolaCL",
+  "name": "lacomadrelola",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.1.0",
+  "type": "module",
   "scripts": {
-    "test": "node --test tests/qa-suite.test.js",
-    "deploy": "wrangler deploy",
-    "dev:cf": "wrangler dev",
-    "postinstall": "npm --prefix backend install",
     "start": "npm --prefix backend start",
     "dev": "npm --prefix backend run dev",
-    "start:clean": "npm --prefix backend run start:clean",
-    "dev:clean": "npm --prefix backend run dev:clean"
-  },
-  "devDependencies": {
-    "wrangler": "^4.111.0"
+    "test": "node --test tests/qa-suite.test.js",
+    "deploy": "bash ./scripts/deploy.sh",
+    "build:carta": "node scripts/build-carta-json.mjs"
   }
 }

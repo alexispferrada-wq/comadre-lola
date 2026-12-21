@@ -5,6 +5,7 @@ import { fileURLToPath } from 'url';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const rootDir = path.resolve(__dirname, '..');
+const publicDir = path.join(rootDir, 'public');
 
 let totalTests = 0;
 let passedTests = 0;
@@ -30,29 +31,34 @@ console.log('======================================================\n');
 /* ── LAB 1: INTEGRIDAD DE ARCHIVOS CLAVE ── */
 console.log('📦 LAB 1: Integridad de Archivos del Proyecto');
 const criticalFiles = [
-  'index.html',
-  'carta.html',
-  'garzon.html',
-  'admin.html',
-  'editor_cms.html',
-  'login.html',
-  'guia.html',
-  'favicon.svg',
-  'CNAME',
-  'js/api.js',
-  'js/qrcode.min.js',
-  'js/html5-qrcode.min.js',
-  'assets/BudmoJiggler.TTF',
-  'assets/carrusel_bar.png',
-  'assets/carrusel_comida.png',
-  'assets/carrusel_show.png',
-  'assets/galeria_ambiente.png',
-  'assets/galeria_brindis.png',
-  'assets/tusitio_labs_logo_footer.svg',
-  'assets/tusitio_labs_logo_main.svg',
-  'assets/og_banner.jpg',
-  'assets/fondo_oficial.png',
-  'backend/server.js'
+  'public/index.html',
+  'public/carta.html',
+  'public/garzon.html',
+  'public/admin.html',
+  'public/login.html',
+  'public/favicon.svg',
+  'public/js/api.js',
+  'public/js/qrcode.min.js',
+  'public/js/html5-qrcode.min.js',
+  'public/assets/BudmoJiggler.TTF',
+  'public/assets/carrusel_bar.webp',
+  'public/assets/carrusel_comida.webp',
+  'public/assets/carrusel_show.webp',
+  'public/assets/galeria_ambiente.webp',
+  'public/assets/galeria_brindis.webp',
+  'public/assets/fondo_oficial.webp',
+  'public/assets/tusitio_labs_logo_footer.svg',
+  'public/assets/tusitio_labs_logo_main.svg',
+  'public/assets/og_banner.jpg',
+  'public/assets/og_image.jpg',
+  'public/assets/qr_carta_oficial.png',
+  'backend/server.js',
+  'backend/mail-plantilla.js',
+  'backend/package.json',
+  'Dockerfile',
+  '.dockerignore',
+  'scripts/deploy.sh',
+  'data/carta-real.json'
 ];
 
 criticalFiles.forEach(relPath => {
@@ -60,25 +66,24 @@ criticalFiles.forEach(relPath => {
   assert(fs.existsSync(fullPath), `Archivo presente y accesible: ${relPath}`);
 });
 
-/* ── LAB 2: VALIDACIÓN DE LINKS Y REFERENCIAS ESTÁTICAS ── */
+/* ── LAB 2: VALIDACIÓN DE SCRIPTS, FUENTES E IMÁGENES ── */
 console.log('\n🔗 LAB 2: Validación de Scripts, Fuentes e Imágenes');
 
+const htmlFiles = ['index.html', 'carta.html', 'garzon.html', 'admin.html', 'login.html'];
+
 function testHtmlReferences(filename) {
-  const content = fs.readFileSync(path.join(rootDir, filename), 'utf-8');
-  
-  // Scripts locales
+  const content = fs.readFileSync(path.join(publicDir, filename), 'utf-8');
+
   const scriptRegex = /<script\s+[^>]*src=["']([^"']+)["']/gi;
   let match;
   while ((match = scriptRegex.exec(content)) !== null) {
     const src = match[1];
     if (!src.startsWith('http') && !src.startsWith('//')) {
       const cleanSrc = src.split('?')[0].replace(/^\//, '');
-      const assetPath = path.join(rootDir, cleanSrc);
-      assert(fs.existsSync(assetPath), `[${filename}] Script local verificado: ${src}`);
+      assert(fs.existsSync(path.join(publicDir, cleanSrc)), `[${filename}] Script local verificado: ${src}`);
     }
   }
 
-  // Fuentes y assets CSS locales dentro de <style>
   const styleBlocks = content.match(/<style[^>]*>([\s\S]*?)<\/style>/gi) || [];
   styleBlocks.forEach(styleBlock => {
     const urlRegex = /url\(["']?([^"')]+)["']?\)/gi;
@@ -87,35 +92,30 @@ function testHtmlReferences(filename) {
       const url = urlMatch[1].trim();
       if (!url.startsWith('http') && !url.startsWith('data:') && !url.startsWith('//') && url !== 'none' && !url.startsWith('$')) {
         const cleanUrl = url.split('?')[0].replace(/^\//, '');
-        const assetPath = path.join(rootDir, cleanUrl);
-        assert(fs.existsSync(assetPath), `[${filename}] Asset CSS verificado: ${url}`);
+        assert(fs.existsSync(path.join(publicDir, cleanUrl)), `[${filename}] Asset CSS verificado: ${url}`);
       }
     }
   });
 
-  // Imágenes locales <img>
   const imgRegex = /<img\s+[^>]*src=["']([^"']+)["']/gi;
   while ((match = imgRegex.exec(content)) !== null) {
     const src = match[1];
     if (!src.startsWith('http') && !src.startsWith('data:') && !src.startsWith('//') && !src.startsWith('$')) {
       const cleanSrc = src.split('?')[0].replace(/^\//, '');
-      const assetPath = path.join(rootDir, cleanSrc);
-      assert(fs.existsSync(assetPath), `[${filename}] Imagen <img> verificada: ${src}`);
+      assert(fs.existsSync(path.join(publicDir, cleanSrc)), `[${filename}] Imagen <img> verificada: ${src}`);
     }
   }
 }
 
-['index.html', 'carta.html', 'garzon.html', 'admin.html', 'editor_cms.html', 'login.html', 'guia.html'].forEach(f => {
-  testHtmlReferences(f);
-});
+htmlFiles.forEach(testHtmlReferences);
 
-/* ── LAB 3: CARTA DIGITAL (WCAG AAA & NAVEGACIÓN COMPLETA) ── */
-console.log('\n📱 LAB 3: Carta Digital (/carta) — Accesibilidad, Menú Puro y Navegación');
-const cartaHtml = fs.readFileSync(path.join(rootDir, 'carta.html'), 'utf-8');
+/* ── LAB 3: CARTA DIGITAL (WCAG AAA & CATÁLOGO REAL) ── */
+console.log('\n📱 LAB 3: Carta Digital (/carta) — Accesibilidad, Menú Puro y Categorías Dinámicas');
+const cartaHtml = fs.readFileSync(path.join(publicDir, 'carta.html'), 'utf-8');
 
 assert(cartaHtml.includes('font-large') && cartaHtml.includes('cycleFontSize'), 'Selector de tamaño de letra accesible (+50 años) presente');
 assert(cartaHtml.includes('btn-nav-back') && cartaHtml.includes('href="/"'), 'Botón volver al inicio presente');
-assert(cartaHtml.includes('nav-drawer') && cartaHtml.includes('toggleNavDrawer'), 'Drawer de navegación desplegable para volver a cualquier sección integrado');
+assert(cartaHtml.includes('nav-drawer') && cartaHtml.includes('toggleNavDrawer'), 'Drawer de navegación desplegable integrado');
 assert(cartaHtml.includes('aria-label') && cartaHtml.includes('role='), 'Atributos ARIA de accesibilidad web WCAG implementados');
 assert(cartaHtml.includes('view-toggle-bar') && cartaHtml.includes('btnGrid2'), 'Selector de vista en 2 Columnas y 1 Columna implementado');
 assert(cartaHtml.includes('area-tabs') && cartaHtml.includes('filterArea'), 'Selector de áreas Barra / Cocina implementado');
@@ -125,13 +125,12 @@ assert(!cartaHtml.includes('btn-add-item'), 'Modo vista puro: no incluye botones
 
 /* ── LAB 4: APP GARZÓN (QR PARSER & WHATSAPP) ── */
 console.log('\n🧑‍🍳 LAB 4: App Garzón (/garzon) — Decodificación Óptica y WhatsApp');
-const garzonHtml = fs.readFileSync(path.join(rootDir, 'garzon.html'), 'utf-8');
+const garzonHtml = fs.readFileSync(path.join(publicDir, 'garzon.html'), 'utf-8');
 
 assert(garzonHtml.includes('html5-qrcode.min.js'), 'Escáner de cámara con fallback mock integrado');
 assert(garzonHtml.includes('shareOrderWhatsApp'), 'Función de despacho a WhatsApp de Cocina/Barra activa');
 assert(garzonHtml.includes('api.whatsapp.com/send?text='), 'Plantilla preformateada de WhatsApp conectada');
 
-// Simulación de escaneo de comanda sin fallos
 const mockPayload = {
   app: 'comadre_lola',
   type: 'pedido',
@@ -143,30 +142,29 @@ const mockPayload = {
   ],
   nota: 'Sin hielo en los tragos'
 };
-const encoded = JSON.stringify(mockPayload);
-const decoded = JSON.parse(encoded);
+const decoded = JSON.parse(JSON.stringify(mockPayload));
 assert(decoded.app === 'comadre_lola' && decoded.items.length === 2, 'Comanda serializada decodifica con fidelidad del 100%');
 
 /* ── LAB 5: SITIO PRINCIPAL Y RESERVAS ── */
 console.log('\n🌹 LAB 5: Sitio Principal (index.html) — Reservas y Eventos');
-const indexHtml = fs.readFileSync(path.join(rootDir, 'index.html'), 'utf-8');
+const indexHtml = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf-8');
 
 assert(indexHtml.includes('id="reservas"'), 'Sección de reservas accesible');
 assert(indexHtml.includes('id="eventos"'), 'Sección de cartelera de eventos presente');
 assert(indexHtml.includes('id="momentos"'), 'Sección de galería presente');
 assert(indexHtml.includes('submitReservation') || indexHtml.includes('doReserve'), 'Manejador de envío de formulario de reserva activo');
 
-/* ── LAB 6: BACKEND Y MULTI-DESTINO GMAIL ── */
-console.log('\n📧 LAB 6: Backend & Notificaciones Multi-Gmail');
+/* ── LAB 6: BACKEND, ADMIN CMS & CATÁLOGO REAL ── */
+console.log('\n📧 LAB 6: Backend, Admin CMS & Catálogo Real');
 const serverJs = fs.readFileSync(path.join(rootDir, 'backend/server.js'), 'utf-8');
+const adminHtml = fs.readFileSync(path.join(publicDir, 'admin.html'), 'utf-8');
 
 assert(serverJs.includes('getAdminEmails'), 'Divisor inteligente de múltiples correos destinatarios');
-assert(serverJs.includes('/api/admin/test-email'), 'Endpoint de verificación de envío Gmail');
+assert(serverJs.includes('/api/admin/test-email'), 'Endpoint de verificación de envío de correo');
 assert(serverJs.includes('/garzon') && serverJs.includes('/carta'), 'Rutas limpias /carta y /garzon configuradas');
 assert(serverJs.includes('/api/health'), 'Endpoint /api/health configurado');
 assert(serverJs.includes('/api/admin/upload-image'), 'Endpoint /api/admin/upload-image (imgproxy) configurado');
-
-const adminHtml = fs.readFileSync(path.join(rootDir, 'admin.html'), 'utf-8');
+assert(serverJs.includes("'..', 'public'") || serverJs.includes('public'), 'staticDir apunta a public/');
 assert(adminHtml.includes('/api/admin/upload-image'), 'Admin CMS conectado a /api/admin/upload-image (imgproxy)');
 assert(adminHtml.includes('carta_categorias') && adminHtml.includes('addCartaCategoria'), 'Admin CMS permite editar títulos y categorías dinámicas');
 
@@ -182,21 +180,13 @@ if (fs.existsSync(cartaJsonPath)) {
 
 /* ── LAB 7: AUDITORÍA TOTAL DE ENLACES E HIPERVÍNCULOS ── */
 console.log('\n🌐 LAB 7: Auditoría Exhaustiva de Enlaces e Hipervínculos');
-const htmlFiles = ['index.html', 'carta.html', 'garzon.html', 'admin.html', 'editor_cms.html', 'login.html', 'guia.html', 'manual_admin.html'];
-
 htmlFiles.forEach(filename => {
-  const filePath = path.join(rootDir, filename);
-  if (!fs.existsSync(filePath)) return;
-  const content = fs.readFileSync(filePath, 'utf-8');
-  
+  const content = fs.readFileSync(path.join(publicDir, filename), 'utf-8');
   const hrefRegex = /href=["']([^"']+)["']/gi;
   let match;
   while ((match = hrefRegex.exec(content)) !== null) {
     const href = match[1].trim();
-    if (href.includes('${')) {
-      // Plantilla JS dinámica en template strings
-      continue;
-    }
+    if (href.includes('${')) continue;
     if (href.startsWith('#')) {
       const targetId = href.substring(1);
       if (targetId) {
@@ -206,44 +196,33 @@ htmlFiles.forEach(filename => {
       assert(href.length > 5, `[${filename}] Enlace externo/contacto válido: ${href}`);
     } else if (href.startsWith('/')) {
       const cleanPath = href.replace(/^\//, '').split('#')[0].split('?')[0];
-      const validClean = cleanPath === '' || cleanPath === 'carta' || cleanPath === 'admin' || cleanPath === 'editor' || cleanPath === 'garzon' || cleanPath === 'login' || cleanPath === 'guia' || cleanPath === 'manual' || fs.existsSync(path.join(rootDir, cleanPath)) || fs.existsSync(path.join(rootDir, cleanPath + '.html'));
+      const validClean = cleanPath === '' || ['carta', 'admin', 'editor', 'garzon', 'login'].includes(cleanPath) ||
+        fs.existsSync(path.join(publicDir, cleanPath)) ||
+        fs.existsSync(path.join(publicDir, cleanPath + '.html'));
       assert(validClean, `[${filename}] Ruta limpia válida: ${href}`);
     } else {
       const cleanFile = href.split('#')[0].split('?')[0];
       if (cleanFile) {
-        assert(fs.existsSync(path.join(rootDir, cleanFile)), `[${filename}] Archivo vinculado presente: ${href}`);
+        assert(fs.existsSync(path.join(publicDir, cleanFile)), `[${filename}] Archivo vinculado presente: ${href}`);
       }
     }
   }
 });
 
-/* ── LAB 8: CLOUDFLARE EDGE, DUAL DOMAIN & MOTOR DE CORREO ── */
-console.log('\n☁️ LAB 8: Cloudflare Edge, Enrutamiento Dual & Motor de Correo');
-const middlewarePath = path.join(rootDir, 'functions/_middleware.js');
-const redirectsPath = path.join(rootDir, '_redirects');
-const reservationsFuncPath = path.join(rootDir, 'functions/api/reservations.js');
-const pdfPath = path.join(rootDir, 'Manual_Administracion_La_Comadre_Lola.pdf');
+/* ── LAB 8: INFRAESTRUCTURA VPS, DOCKER & CORREO RESEND ── */
+console.log('\n🐳 LAB 8: Infraestructura VPS, Docker & Motor de Correo');
+const dockerfile = fs.readFileSync(path.join(rootDir, 'Dockerfile'), 'utf-8');
+const dockerignore = fs.readFileSync(path.join(rootDir, '.dockerignore'), 'utf-8');
+const deploySh = fs.readFileSync(path.join(rootDir, 'scripts/deploy.sh'), 'utf-8');
 
-assert(fs.existsSync(middlewarePath), 'Middleware de Edge (_middleware.js) implementado');
-if (fs.existsSync(middlewarePath)) {
-  const mw = fs.readFileSync(middlewarePath, 'utf-8');
-  assert(mw.includes('www.lacomadrelola.cl'), 'Middleware gestiona resolución dual www.lacomadrelola.cl');
-}
-
-assert(fs.existsSync(redirectsPath), 'Archivo _redirects de Cloudflare Pages presente');
-if (fs.existsSync(redirectsPath)) {
-  const red = fs.readFileSync(redirectsPath, 'utf-8');
-  assert(red.includes('301'), 'Reglas de redirección canónica 301 definidas');
-}
-
-assert(fs.existsSync(reservationsFuncPath), 'Función de reservas en Cloudflare Pages activa');
+assert(dockerfile.includes('COPY backend/server.js') && dockerfile.includes('COPY public/'), 'Dockerfile unificado copia backend/ y public/');
+assert(dockerignore.includes('.local-vps') && dockerignore.includes('.env*'), '.dockerignore excluye secretos y respaldos locales');
+assert(deploySh.includes('docker compose up -d --build lola-backend'), 'scripts/deploy.sh reconstruye únicamente lola-backend');
 assert(serverJs.includes('sendViaResend') && serverJs.includes('mail-plantilla') && serverJs.includes('artemisa.photo@gmail.com'), 'Motor de despacho automático de correos configurado (VPS / Resend)');
-
-assert(fs.existsSync(pdfPath) && fs.statSync(pdfPath).size > 100000, 'Manual oficial PDF compilado y disponible (>500KB)');
 
 /* ── RESULTADOS FINALES ── */
 console.log('\n======================================================');
-console.log(`📊 RESUMEN QA: ${passedTests}/${totalTests} Tests Pasados (${Math.round((passedTests/totalTests)*100)}%)`);
+console.log(`📊 RESUMEN QA: ${passedTests}/${totalTests} Tests Pasados (${Math.round((passedTests / totalTests) * 100)}%)`);
 if (failedTests === 0) {
   console.log('🎉 TODOS LOS TESTS HAN PASADO EXITOSAMENTE — CERO ERRORES DETECTADOS');
 } else {

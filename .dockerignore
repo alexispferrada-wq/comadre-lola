@@ -1,0 +1,9 @@
+.git
+.local-vps
+node_modules
+backend/node_modules
+tests
+scripts
+data
+*.md
+.env*

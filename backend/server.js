@@ -76,7 +76,7 @@ if (process.env.NODE_ENV === 'production') {
 }
 
 /* ── STATIC FILES ── */
-const staticDir = process.env.STATIC_DIR || path.join(__dirname, '..');
+const staticDir = process.env.STATIC_DIR || path.join(__dirname, '..', 'public');
 console.log('📁 Estaticos desde:', staticDir);
 // El código del servidor no se publica: server.js y package*.json viven en la misma carpeta que las páginas
 app.get(['/server.js', '/mail-plantilla.js', '/package.json', '/package-lock.json'], (_req, res) => res.status(404).end());
@@ -236,8 +236,8 @@ app.get('/admin',  (_req, res) => res.sendFile('admin.html',      { root: static
 app.get('/editor', (_req, res) => res.redirect('/admin?tab=cms'));
 app.get('/garzon', (_req, res) => res.sendFile('garzon.html',     { root: staticDir }));
 app.get('/carta',  (_req, res) => res.sendFile('carta.html',      { root: staticDir }));
-app.get('/guia',   (_req, res) => res.sendFile('guia.html',       { root: staticDir }));
-app.get('/manual', (_req, res) => res.sendFile('manual_admin.html', { root: staticDir }));
+app.get('/guia',   (_req, res) => res.redirect('/admin'));
+app.get('/manual', (_req, res) => res.redirect('/admin'));
 
 /* ══════════════════════════════════════════
    API AUTH
