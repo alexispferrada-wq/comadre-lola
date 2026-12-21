@@ -121,6 +121,7 @@ assert(cartaHtml.includes('view-toggle-bar') && cartaHtml.includes('btnGrid2'), 
 assert(cartaHtml.includes('area-tabs') && cartaHtml.includes('filterArea'), 'Selector de áreas Barra / Cocina implementado');
 assert(cartaHtml.includes('carta_categorias') && cartaHtml.includes('renderCategoriesBar'), 'Categorías dinámicas desde CMS implementadas en /carta');
 assert(cartaHtml.includes('Consultar'), 'Fallback "Consultar" para productos sin precio en /carta');
+assert(cartaHtml.includes('senior-mode') && cartaHtml.includes('toggleSeniorMode') && cartaHtml.includes('senior-light'), 'Modo Adulto Mayor completo (letra gigante + fondo papel blanco) implementado en /carta');
 assert(!cartaHtml.includes('btn-add-item'), 'Modo vista puro: no incluye botones de agregar ni garzón');
 
 /* ── LAB 4: APP GARZÓN (QR PARSER & WHATSAPP) ── */
@@ -169,6 +170,7 @@ assert(adminHtml.includes('/api/admin/upload-image'), 'Admin CMS conectado a /ap
 assert(adminHtml.includes('carta_categorias') && adminHtml.includes('addCartaCategoria'), 'Admin CMS permite editar títulos y categorías dinámicas');
 assert(adminHtml.includes('inline-price') && adminHtml.includes('toggleEventSuspended'), 'Admin incluye edición inline de precios y suspender/reactivar eventos');
 assert(adminHtml.includes('totalReservas') && adminHtml.includes('r._id') && adminHtml.includes('json.data'), 'Admin usa el contrato real de API (stats/reservas/orders/newsletter)');
+assert(adminHtml.includes('js/qrcode.min.js') && adminHtml.includes('openQrDrawer') && adminHtml.includes('downloadQrPoster'), 'Admin incluye generador y descarga PNG de QR para mesas');
 
 const cartaJsonPath = path.join(rootDir, 'data/carta-real.json');
 assert(fs.existsSync(cartaJsonPath), 'Catálogo real data/carta-real.json presente');

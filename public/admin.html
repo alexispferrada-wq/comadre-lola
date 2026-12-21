@@ -755,6 +755,7 @@ details.extras-box summary::-webkit-details-marker{display:none;}
       <span class="brand-badge">Admin</span>
     </a>
     <div class="topbar-actions">
+      <button class="btn btn-sm btn-magenta" onclick="openQrDrawer()">📲 <span>QR</span><span class="hide-sm"> Mesas</span></button>
       <a href="/carta" target="_blank" class="btn btn-sm">🍽️ <span class="hide-sm">Ver Carta</span></a>
       <a href="/" target="_blank" class="btn btn-sm">🌐 <span class="hide-sm">Sitio</span></a>
       <button class="btn btn-sm btn-ghost" onclick="logout()">Salir</button>
@@ -872,6 +873,16 @@ details.extras-box summary::-webkit-details-marker{display:none;}
       <div>
         <h2 class="sec-title">⚙️ Mi Local</h2>
         <p class="sec-sub">Horarios, contacto, portada, fotos, colores y herramientas extras.</p>
+      </div>
+    </div>
+
+    <div class="section-card" style="border-color:rgba(225,14,137,0.4);">
+      <div class="sec-head" style="margin-bottom:0;">
+        <div>
+          <h3>📲 Código QR para Mesas</h3>
+          <p class="sec-sub" style="margin-bottom:0;">Descarga el afiche PNG listo para imprimir. Abre directo la carta optimizada para celular y con Modo Adulto Mayor.</p>
+        </div>
+        <button class="btn btn-magenta" onclick="openQrDrawer()">📲 Abrir generador QR</button>
       </div>
     </div>
 
@@ -1060,6 +1071,7 @@ details.extras-box summary::-webkit-details-marker{display:none;}
 <!-- ── TOAST ── -->
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="js/qrcode.min.js"></script>
 <script>
 const API = window.location.origin;
 
@@ -2094,6 +2106,210 @@ document.getElementById('fileInput').addEventListener('change', async function(e
     showToast('Error subiendo foto: ' + err.message, 'err');
   }
 });
+
+/* ── GENERADOR DE CÓDIGO QR PARA MESAS ── */
+let _qrDirectSenior = false;
+
+function getQrUrl(){
+  const base = 'https://lacomadrelola.cl/carta';
+  return _qrDirectSenior ? `${base}?accesible=1` : base;
+}
+
+function openQrDrawer(){
+  _drawerCtx = { kind:'qr' };
+  const url = getQrUrl();
+  document.getElementById('drawerTitle').textContent = '📲 Código QR para Mesas';
+  document.getElementById('drawerBody').innerHTML = `
+    <p class="sec-sub" style="margin-bottom:14px;">Los clientes escanean este QR desde su mesa y ven la carta al instante en su celular (con opción de <b>Modo Adulto Mayor</b>).</p>
+    <div style="background:#FFFFFF;padding:18px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
+      <div id="adminQrBox" style="width:240px;height:240px;display:flex;align-items:center;justify-content:center;"></div>
+      <div style="color:#111118;font-size:12px;font-weight:800;word-break:break-all;text-align:center;" id="adminQrUrlText">${escHtml(url)}</div>
+    </div>
+    <label class="switch" style="margin-bottom:16px;width:100%;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--bd);border-radius:10px;">
+      <span style="font-size:12.5px;color:var(--tx);">Abrir directo en Modo Adulto Mayor (<code>?accesible=1</code>)</span>
+      <input type="checkbox" ${_qrDirectSenior?'checked':''} onchange="_qrDirectSenior=this.checked;openQrDrawer();">
+      <span class="switch-track"></span>
+    </label>
+    <div style="display:grid;gap:10px;">
+      <button class="btn btn-primary btn-lg" onclick="downloadQrPoster()">⬇️ Descargar Afiche Mesa (PNG)</button>
+      <div class="grid-2" style="gap:8px;">
+        <button class="btn" onclick="downloadQrOnly()">⬇️ Solo QR (PNG)</button>
+        <button class="btn" onclick="printQrPoster()">🖨️ Imprimir</button>
+      </div>
+      <button class="btn" onclick="copyQrUrl()">📋 Copiar enlace de la carta</button>
+    </div>
+    <p class="sec-sub" style="margin-top:14px;font-size:12px;">💡 Consejo: puedes imprimir el afiche en tamaño media carta o A5 y plastificarlo para cada mesa.</p>
+  `;
+  document.getElementById('drawerFoot').innerHTML = `
+    <a href="${escAttr(url)}" target="_blank" class="btn btn-sm">👁️ Probar link</a>
+    <button class="btn btn-primary btn-sm" onclick="closeDrawer()">Listo</button>
+  `;
+  openDrawer();
+  renderAdminQr(url);
+}
+
+function renderAdminQr(url){
+  const box = document.getElementById('adminQrBox');
+  if(!box || typeof QRCode === 'undefined') return;
+  box.innerHTML = '';
+  new QRCode(box, {
+    text: url,
+    width: 240,
+    height: 240,
+    colorDark: '#000000',
+    colorLight: '#ffffff',
+    correctLevel: QRCode.CorrectLevel.H
+  });
+}
+
+function buildQrSourceCanvas(size){
+  return new Promise((resolve, reject) => {
+    const tmp = document.createElement('div');
+    tmp.style.position = 'fixed';
+    tmp.style.left = '-9999px';
+    document.body.appendChild(tmp);
+    new QRCode(tmp, {
+      text: getQrUrl(),
+      width: size,
+      height: size,
+      colorDark: '#000000',
+      colorLight: '#ffffff',
+      correctLevel: QRCode.CorrectLevel.H
+    });
+    setTimeout(() => {
+      const cv = tmp.querySelector('canvas');
+      const img = tmp.querySelector('img');
+      if(cv){
+        const copy = document.createElement('canvas');
+        copy.width = size; copy.height = size;
+        copy.getContext('2d').drawImage(cv, 0, 0, size, size);
+        tmp.remove();
+        resolve(copy);
+      } else if(img && img.src){
+        const loader = new Image();
+        loader.onload = () => {
+          const copy = document.createElement('canvas');
+          copy.width = size; copy.height = size;
+          copy.getContext('2d').drawImage(loader, 0, 0, size, size);
+          tmp.remove();
+          resolve(copy);
+        };
+        loader.onerror = () => { tmp.remove(); reject(new Error('No se pudo generar QR')); };
+        loader.src = img.src;
+      } else {
+        tmp.remove();
+        reject(new Error('No se pudo generar QR'));
+      }
+    }, 60);
+  });
+}
+
+async function buildQrPosterDataUrl(){
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas');
+  c.width = W; c.height = H;
+  const ctx = c.getContext('2d');
+
+  // Fondo nocturno elegante
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#090910');
+  bg.addColorStop(1, '#121220');
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, W, H);
+
+  // Marco neón
+  ctx.strokeStyle = '#00fadd';
+  ctx.lineWidth = 10;
+  ctx.strokeRect(44, 44, W - 88, H - 88);
+
+  // Marca
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#00fadd';
+  ctx.font = 'bold 64px sans-serif';
+  ctx.fillText('LA COMADRE LOLA', W / 2, 165);
+
+  ctx.fillStyle = '#e10e89';
+  ctx.font = 'bold 34px sans-serif';
+  ctx.fillText('RESTAURANT · BAR · EVENTOS', W / 2, 222);
+
+  // Llamado claro
+  ctx.fillStyle = '#FFFFFF';
+  ctx.font = 'bold 46px sans-serif';
+  ctx.fillText(_qrDirectSenior ? 'CARTA LETRA GRANDE' : 'ESCANEA PARA VER LA CARTA', W / 2, 315);
+
+  // Caja blanca QR
+  const qrSize = 680;
+  const boxPad = 40;
+  const boxSize = qrSize + boxPad * 2;
+  const boxX = (W - boxSize) / 2;
+  const boxY = 365;
+  ctx.fillStyle = '#FFFFFF';
+  ctx.fillRect(boxX, boxY, boxSize, boxSize);
+
+  const qrCanvas = await buildQrSourceCanvas(qrSize);
+  ctx.drawImage(qrCanvas, boxX + boxPad, boxY + boxPad, qrSize, qrSize);
+
+  // Nota accesibilidad
+  ctx.fillStyle = '#FFE066';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('👓 Incluye Modo Adulto Mayor (Letra Grande)', W / 2, 1185);
+
+  ctx.fillStyle = '#cbd5e1';
+  ctx.font = 'bold 28px monospace';
+  ctx.fillText(getQrUrl().replace('https://',''), W / 2, 1245);
+
+  return c.toDataURL('image/png');
+}
+
+function triggerDownload(dataUrl, fileName){
+  const a = document.createElement('a');
+  a.href = dataUrl;
+  a.download = fileName;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+}
+
+async function downloadQrPoster(){
+  try {
+    showToast('⏳ Generando afiche HD...', 'warn');
+    const url = await buildQrPosterDataUrl();
+    const suffix = _qrDirectSenior ? '-Adulto-Mayor' : '';
+    triggerDownload(url, `QR-Mesa-La-Comadre-Lola${suffix}.png`);
+    showToast('✅ Afiche PNG descargado');
+  } catch(e){ showToast('Error generando afiche: ' + e.message, 'err'); }
+}
+
+async function downloadQrOnly(){
+  try {
+    const qrCanvas = await buildQrSourceCanvas(760);
+    const out = document.createElement('canvas');
+    out.width = 860; out.height = 860;
+    const ctx = out.getContext('2d');
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(0, 0, 860, 860);
+    ctx.drawImage(qrCanvas, 50, 50, 760, 760);
+    const suffix = _qrDirectSenior ? '-Adulto-Mayor' : '';
+    triggerDownload(out.toDataURL('image/png'), `QR-Solo-La-Comadre-Lola${suffix}.png`);
+    showToast('✅ QR PNG descargado');
+  } catch(e){ showToast('Error generando QR: ' + e.message, 'err'); }
+}
+
+async function printQrPoster(){
+  try {
+    const dataUrl = await buildQrPosterDataUrl();
+    const w = window.open('', '_blank');
+    if(!w){ showToast('Permite ventanas emergentes para imprimir', 'warn'); return; }
+    w.document.write(`<!doctype html><html><head><title>QR Mesa — La Comadre Lola</title><style>body{margin:0;display:flex;align-items:center;justify-content:center;min-height:100vh;background:#fff;}img{max-width:100%;max-height:96vh;}@media print{img{width:100%;max-width:15cm;}}</style></head><body><img src="${dataUrl}" onload="window.print();"></body></html>`);
+    w.document.close();
+  } catch(e){ showToast('Error preparando impresión', 'err'); }
+}
+
+function copyQrUrl(){
+  navigator.clipboard.writeText(getQrUrl())
+    .then(() => showToast('✅ Enlace copiado: ' + getQrUrl()))
+    .catch(() => showToast('No se pudo copiar', 'err'));
+}
 
 /* ── INIT ── */
 if(checkAuth()){

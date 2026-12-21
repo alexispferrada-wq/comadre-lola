@@ -773,6 +773,247 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   width:auto;
   display:block;
 }
+/* ── MODOS DE ACCESIBILIDAD ADULTO MAYOR ── */
+.senior-banner-wrap{
+  max-width:650px;
+  margin:0 auto;
+  padding:0 16px 14px;
+}
+.btn-senior-launch{
+  width:100%;
+  min-height:58px;
+  padding:10px 16px;
+  border-radius:16px;
+  border:2.5px solid #FFE066;
+  background:linear-gradient(135deg, rgba(255,224,102,0.18), rgba(255,193,7,0.10));
+  color:#FFFFFF;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  text-align:left;
+  font-family:var(--fb);
+  box-shadow:0 6px 20px rgba(0,0,0,0.45);
+  transition:transform .15s, background .2s;
+}
+.btn-senior-launch:active{transform:scale(0.98);}
+.btn-senior-launch .sr-ico{font-size:1.7rem;line-height:1;flex-shrink:0;}
+.btn-senior-launch .sr-title{display:block;font-size:1.02rem;font-weight:900;color:#FFE066;line-height:1.2;}
+.btn-senior-launch .sr-sub{display:block;font-size:0.82rem;font-weight:600;color:#F1F5F9;line-height:1.25;}
+
+.senior-panel{
+  display:none;
+  background:#11111a;
+  border:2.5px solid #FFE066;
+  border-radius:18px;
+  padding:14px;
+  gap:10px;
+  flex-direction:column;
+  box-shadow:0 8px 26px rgba(0,0,0,0.55);
+}
+.senior-panel-title{
+  font-size:1rem;
+  font-weight:900;
+  color:#FFE066;
+  text-align:center;
+}
+.senior-panel-grid{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:8px;
+}
+.sr-ctrl-btn{
+  min-height:52px;
+  padding:8px 10px;
+  border-radius:12px;
+  border:2px solid rgba(255,255,255,0.28);
+  background:#1f1f2e;
+  color:#FFFFFF;
+  font-size:0.95rem;
+  font-weight:800;
+  font-family:var(--fb);
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+}
+.sr-ctrl-btn.wide{grid-column:1 / -1;}
+.sr-ctrl-btn.theme-btn{background:#FAF8F2;color:#111111;border-color:#FFFFFF;}
+.sr-ctrl-btn.exit-btn{background:rgba(255,82,82,0.18);border-color:#FF5252;color:#FFD0D0;}
+
+/* Botón limpiar búsqueda + Subir */
+.search-clear-btn{
+  display:none;
+  position:absolute;
+  right:12px;
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  border:none;
+  background:rgba(255,255,255,0.14);
+  color:#FFFFFF;
+  font-size:16px;
+  font-weight:900;
+  cursor:pointer;
+  align-items:center;
+  justify-content:center;
+}
+.search-clear-btn.show{display:flex;}
+.search-input{padding-right:52px;}
+
+.btn-scroll-top{
+  position:fixed;
+  right:16px;
+  bottom:max(20px, env(safe-area-inset-bottom, 0px));
+  z-index:900;
+  width:50px;
+  height:50px;
+  border-radius:50%;
+  border:2px solid var(--p);
+  background:rgba(12,12,20,0.95);
+  color:var(--p);
+  font-size:22px;
+  font-weight:900;
+  cursor:pointer;
+  box-shadow:0 6px 20px rgba(0,0,0,0.55);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity .2s, transform .2s;
+}
+.btn-scroll-top.show{opacity:1;pointer-events:auto;}
+
+/* Optimizaciones estrictas celular */
+body{overflow-x:clip;}
+.dish-card,.dish-header{min-width:0;}
+@media(max-width:480px){
+  .topbar{min-height:60px;padding:8px 12px;gap:8px;}
+  .btn-nav-back{padding:8px 10px;font-size:0.82rem;}
+  .btn-nav-back span{display:none;}
+  .brand-title{font-size:1.05rem;white-space:nowrap;}
+  .brand-sub{font-size:0.65rem;letter-spacing:0.6px;}
+  .top-controls{gap:6px;}
+  .btn-a11y{min-height:38px;padding:0 10px;}
+  .btn-burger-menu{width:38px;height:38px;}
+  .header-hero{padding:16px 14px 12px;}
+  .area-tabs{padding:0 12px 12px;gap:8px;}
+  .area-tab{font-size:0.9rem;padding:0 8px;}
+  .menu-list{padding:0 12px 96px;gap:11px;}
+  .dish-card{padding:12px;}
+  .dish-card.compact-row{grid-column:1 / -1;}
+}
+
+/* ── ESTADO ACTIVO: MODO ADULTO MAYOR (OSCURO CONTRASTE EXTREMO) ── */
+html.senior-mode{
+  --bg:#000000;
+  --bg-card:#111118;
+  --bg-elevated:#1e1e2b;
+  --tx:#FFFFFF;
+  --tm:#F1F5F9;
+  --bd:rgba(255,255,255,0.45);
+  --p:#FFE066;
+  --p-text:#000000;
+  --s:#FFE066;
+  --ft:'Inter', sans-serif;
+  --flogo:'Inter', sans-serif;
+}
+html.senior-mode.senior-lg{--base-size:19px;}
+html.senior-mode.senior-xl{--base-size:22px;}
+html.senior-mode.senior-xxl{--base-size:25px;}
+html.senior-mode body::before{background-image:none !important;background-color:var(--bg) !important;}
+html.senior-mode .btn-senior-launch{display:none;}
+html.senior-mode .senior-panel{display:flex;}
+html.senior-mode .view-btn-group{display:none;}
+html.senior-mode #menuCardsContainer{
+  grid-template-columns:1fr !important;
+  max-width:720px;
+  gap:16px;
+}
+html.senior-mode .search-input{min-height:56px;font-size:1.05rem;border-width:2.5px;}
+html.senior-mode .area-tab,
+html.senior-mode .cat-btn{
+  min-height:56px;
+  font-size:1rem;
+  border-width:2.5px;
+}
+html.senior-mode .dish-card{
+  border-width:2.5px;
+  border-radius:18px;
+  padding:18px;
+  gap:10px;
+  box-shadow:none;
+}
+html.senior-mode .dish-name{
+  font-family:var(--fb);
+  font-size:1.35rem;
+  font-weight:900;
+  min-height:auto;
+  -webkit-line-clamp:unset;
+  display:block;
+}
+html.senior-mode .dish-desc{
+  font-size:1.06rem;
+  line-height:1.5;
+  color:var(--tm);
+  -webkit-line-clamp:unset;
+  display:block;
+}
+html.senior-mode .dish-price{
+  font-family:var(--fb);
+  font-size:1.45rem;
+  font-weight:900;
+  color:var(--p);
+}
+html.senior-mode .cat-section-title{
+  font-family:var(--fb);
+  font-size:1.35rem;
+  font-weight:900;
+}
+
+/* ── MODO ADULTO MAYOR: FONDO BLANCO TIPO PAPEL (21:1 CONTRASTE) ── */
+html.senior-mode.senior-light{
+  --bg:#FAF8F2;
+  --bg-card:#FFFFFF;
+  --bg-elevated:#EFECE3;
+  --tx:#000000;
+  --tm:#1F2937;
+  --bd:#222222;
+  --p:#111111;
+  --p-text:#FFFFFF;
+  --s:#111111;
+}
+html.senior-mode.senior-light body{background:#FAF8F2;color:#000000;}
+html.senior-mode.senior-light .topbar{background:#FFFFFF;border-bottom:3px solid #111111;}
+html.senior-mode.senior-light .brand-title{color:#111111;}
+html.senior-mode.senior-light .brand-sub{color:#333333;}
+html.senior-mode.senior-light .btn-nav-back,
+html.senior-mode.senior-light .btn-a11y,
+html.senior-mode.senior-light .btn-burger-menu{background:#FFFFFF;color:#000000;border-color:#111111;}
+html.senior-mode.senior-light .btn-burger-menu span{background:#000000;}
+html.senior-mode.senior-light .header-title,
+html.senior-mode.senior-light .dish-name,
+html.senior-mode.senior-light .subgrupo-header,
+html.senior-mode.senior-light .cat-section-title{color:#000000 !important;}
+html.senior-mode.senior-light .header-title span{color:#9A0052;}
+html.senior-mode.senior-light .dish-price{color:#9A0052;}
+html.senior-mode.senior-light .dish-price-consultar{color:#111111;background:#EFECE3;border-color:#111111;}
+html.senior-mode.senior-light .dish-badge{color:#9A0052;background:#FCE7F3;border-color:#9A0052;}
+html.senior-mode.senior-light .dish-footer{border-top-color:rgba(0,0,0,0.18);}
+html.senior-mode.senior-light .area-tab,
+html.senior-mode.senior-light .cat-btn,
+html.senior-mode.senior-light .search-input{background:#FFFFFF;color:#000000;border-color:#111111;}
+html.senior-mode.senior-light .area-tab.active,
+html.senior-mode.senior-light .cat-btn.active{background:#111111;color:#FFFFFF;border-color:#111111;}
+html.senior-mode.senior-light .senior-panel{background:#FFFFFF;border-color:#111111;}
+html.senior-mode.senior-light .senior-panel-title{color:#000000;}
+html.senior-mode.senior-light .sr-ctrl-btn{background:#EFECE3;color:#000000;border-color:#111111;}
+html.senior-mode.senior-light .sr-ctrl-btn.theme-btn{background:#111111;color:#FFFFFF;}
+html.senior-mode.senior-light .sr-ctrl-btn.exit-btn{background:#FEE2E2;color:#991B1B;border-color:#991B1B;}
+html.senior-mode.senior-light .search-clear-btn{background:#E5E7EB;color:#000000;}
+html.senior-mode.senior-light .btn-scroll-top{background:#111111;color:#FFFFFF;border-color:#111111;}
+html.senior-mode.senior-light .cat-section-header{border-bottom-color:#111111;}
+html.senior-mode.senior-light .cat-section-count{color:#111111;background:#EFECE3;}
 </style>
 </head>
 <body>
@@ -834,11 +1075,33 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   <p class="header-desc">Explora nuestros tragos de autor, tablas para compartir, cocina tradicional campesina y cervezas bien heladas.</p>
 </section>
 
+<!-- ── MODO ADULTO MAYOR / ACCESIBILIDAD COMPLETA ── -->
+<div class="senior-banner-wrap">
+  <button type="button" class="btn-senior-launch" id="btnSeniorToggle" onclick="toggleSeniorMode(true)" aria-label="Activar Modo Adulto Mayor con letra grande y alto contraste">
+    <span class="sr-ico" aria-hidden="true">👓</span>
+    <span>
+      <span class="sr-title">Modo Adulto Mayor · Letra Grande</span>
+      <span class="sr-sub">Toca aquí para ver la carta más grande, en 1 columna y muy fácil de leer</span>
+    </span>
+  </button>
+
+  <div class="senior-panel" id="seniorBar" role="region" aria-label="Controles de Accesibilidad Adulto Mayor">
+    <div class="senior-panel-title" id="seniorStatusLabel">👓 Modo Adulto Mayor ACTIVO · Letra Grande</div>
+    <div class="senior-panel-grid">
+      <button type="button" class="sr-ctrl-btn" onclick="stepSeniorSize(-1)" aria-label="Achicar letra">A− Más chica</button>
+      <button type="button" class="sr-ctrl-btn" onclick="stepSeniorSize(1)" aria-label="Agrandar letra">A+ Más grande</button>
+      <button type="button" class="sr-ctrl-btn theme-btn wide" id="btnSeniorTheme" onclick="toggleSeniorTheme()">☀️ Cambiar a Fondo Blanco (Papel)</button>
+      <button type="button" class="sr-ctrl-btn exit-btn wide" onclick="toggleSeniorMode(false)">✕ Volver a vista normal</button>
+    </div>
+  </div>
+</div>
+
 <!-- ── BUSCADOR ACCESIBLE ── -->
 <div class="search-container">
   <div class="search-field">
     <span class="search-icon" aria-hidden="true">🔍</span>
     <input type="text" class="search-input" id="searchMenu" placeholder="Buscar por nombre o ingrediente..." oninput="handleMenuSearch(this.value)" aria-label="Buscar en la carta">
+    <button type="button" class="search-clear-btn" id="searchClearBtn" onclick="clearMenuSearch()" aria-label="Limpiar búsqueda">✕</button>
   </div>
 </div>
 
@@ -888,6 +1151,7 @@ a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible
   </div>
 </footer>
 
+<button type="button" class="btn-scroll-top" id="btnScrollTop" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Subir al inicio">↑</button>
 <div class="toast-msg" id="toastMsg" role="status" aria-live="polite"></div>
 
 <script>
@@ -997,6 +1261,68 @@ function loadSavedState() {
   } catch(e) {}
 }
 
+/* ── MODO ADULTO MAYOR (ACCESIBILIDAD COMPLETA) ── */
+const SENIOR_SIZES = ['senior-lg', 'senior-xl', 'senior-xxl'];
+const SENIOR_LABELS = ['Letra Grande', 'Letra Muy Grande', 'Letra Gigante'];
+let _seniorOn = false;
+let _seniorSizeIdx = 0;
+let _seniorLight = false;
+
+function applySeniorState() {
+  const html = document.documentElement;
+  html.classList.toggle('senior-mode', _seniorOn);
+  html.classList.remove(...SENIOR_SIZES);
+  if (_seniorOn) {
+    html.classList.add(SENIOR_SIZES[_seniorSizeIdx]);
+    html.classList.toggle('senior-light', _seniorLight);
+  } else {
+    html.classList.remove('senior-light');
+  }
+  const status = document.getElementById('seniorStatusLabel');
+  if (status) status.textContent = `👓 Modo Adulto Mayor ACTIVO · ${SENIOR_LABELS[_seniorSizeIdx]}`;
+  const themeBtn = document.getElementById('btnSeniorTheme');
+  if (themeBtn) {
+    themeBtn.textContent = _seniorLight ? '🌙 Cambiar a Fondo Oscuro' : '☀️ Cambiar a Fondo Blanco (Papel)';
+  }
+  applyMenuLayout();
+}
+
+function toggleSeniorMode(on) {
+  _seniorOn = Boolean(on);
+  try { localStorage.setItem('lola_senior_mode', _seniorOn ? '1' : '0'); } catch(e) {}
+  applySeniorState();
+  toast(_seniorOn ? `Modo Adulto Mayor: ${SENIOR_LABELS[_seniorSizeIdx]}` : 'Vista normal activada');
+  if (_seniorOn) {
+    const bar = document.getElementById('seniorBar');
+    if (bar) bar.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+}
+
+function stepSeniorSize(delta) {
+  _seniorSizeIdx = Math.max(0, Math.min(SENIOR_SIZES.length - 1, _seniorSizeIdx + delta));
+  try { localStorage.setItem('lola_senior_size', String(_seniorSizeIdx)); } catch(e) {}
+  applySeniorState();
+  toast(`Tamaño: ${SENIOR_LABELS[_seniorSizeIdx]}`);
+}
+
+function toggleSeniorTheme() {
+  _seniorLight = !_seniorLight;
+  try { localStorage.setItem('lola_senior_light', _seniorLight ? '1' : '0'); } catch(e) {}
+  applySeniorState();
+  toast(_seniorLight ? 'Fondo Blanco (Papel) activado' : 'Fondo Oscuro activado');
+}
+
+function clearMenuSearch() {
+  const inp = document.getElementById('searchMenu');
+  if (inp) { inp.value = ''; inp.focus(); }
+  handleMenuSearch('');
+}
+
+window.addEventListener('scroll', () => {
+  const btn = document.getElementById('btnScrollTop');
+  if (btn) btn.classList.toggle('show', window.scrollY > 420);
+}, { passive: true });
+
 /* ── NAVEGACIÓN: DRAWER HAMBURGUESA ── */
 function toggleNavDrawer() {
   const drawer = document.getElementById('navDrawer');
@@ -1028,7 +1354,7 @@ function applyMenuLayout() {
   const btn2 = document.getElementById('btnGrid2');
   const btn1 = document.getElementById('btnGrid1');
   if (!container) return;
-  if (_menuLayout === 'grid1') {
+  if (_seniorOn || _menuLayout === 'grid1') {
     container.classList.add('list-1col');
     if (btn1) btn1.classList.add('active');
     if (btn2) btn2.classList.remove('active');
@@ -1167,12 +1493,28 @@ function filterCategory(cat, btn) {
 
 function handleMenuSearch(val) {
   _searchQuery = val.trim().toLowerCase();
+  const clearBtn = document.getElementById('searchClearBtn');
+  if (clearBtn) clearBtn.classList.toggle('show', val.length > 0);
   renderMenuCards();
 }
 
 /* ── INICIALIZACIÓN ── */
 async function initApp() {
   loadSavedState();
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const savedSenior = localStorage.getItem('lola_senior_mode');
+    const savedIdx = parseInt(localStorage.getItem('lola_senior_size') || '0', 10);
+    const savedLight = localStorage.getItem('lola_senior_light');
+    if (!Number.isNaN(savedIdx)) _seniorSizeIdx = Math.max(0, Math.min(SENIOR_SIZES.length - 1, savedIdx));
+    if (savedLight === '1') _seniorLight = true;
+    if (params.get('accesible') === '1' || params.get('mayor') === '1') {
+      _seniorOn = true;
+    } else if (savedSenior === '1') {
+      _seniorOn = true;
+    }
+  } catch(e) {}
+  applySeniorState();
 
   // Cargar catálogo actualizado desde CMS
   try {
