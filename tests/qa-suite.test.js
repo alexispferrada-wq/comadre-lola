@@ -167,6 +167,8 @@ assert(serverJs.includes('/api/admin/upload-image'), 'Endpoint /api/admin/upload
 assert(serverJs.includes("'..', 'public'") || serverJs.includes('public'), 'staticDir apunta a public/');
 assert(adminHtml.includes('/api/admin/upload-image'), 'Admin CMS conectado a /api/admin/upload-image (imgproxy)');
 assert(adminHtml.includes('carta_categorias') && adminHtml.includes('addCartaCategoria'), 'Admin CMS permite editar títulos y categorías dinámicas');
+assert(adminHtml.includes('inline-price') && adminHtml.includes('toggleEventSuspended'), 'Admin incluye edición inline de precios y suspender/reactivar eventos');
+assert(adminHtml.includes('totalReservas') && adminHtml.includes('r._id') && adminHtml.includes('json.data'), 'Admin usa el contrato real de API (stats/reservas/orders/newsletter)');
 
 const cartaJsonPath = path.join(rootDir, 'data/carta-real.json');
 assert(fs.existsSync(cartaJsonPath), 'Catálogo real data/carta-real.json presente');
