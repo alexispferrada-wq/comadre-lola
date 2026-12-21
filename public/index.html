@@ -2565,54 +2565,67 @@ setTimeout(() => {
   }
 }, 1200);
 
-/* ── Eventos data (8 Eventos Grilla 4x2) ── */
+/* ── Eventos data (programación semanal vigente) ── */
 const EVENTOS = [
-  { name:'Tributo Chico Trujillo & La Combo Tortuga', genero:'Cumbia Chilena · Fiesta en Vivo', fecha:'Viernes 28 Ago', hora:'22:00', price:'Entradas FilaCero', badge:'¡ESTE VIERNES!', tag:'musica', desc:'Toda la fiesta de la cumbia chilena en vivo con los mejores éxitos bailables y terremotos gigantes.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.webp' },
-  { name:'Gran Noche de Karaoke & Despecho Total', genero:'Karaoke Show · Animación & DJ', fecha:'Sábado 29 Ago', hora:'21:30', price:'Entrada Liberada c/Reserva', badge:'CLÁSICO LOLA', tag:'carrete', desc:'Ven a cantar a todo pulmón los mejores himnos con animación en vivo, premios y tragos de la casa.', btn:'Reservar Mesa', link:'index.html#reservas', flyer:'assets/galeria_brindis.webp' },
-  { name:'Gran Previa Dieciochera: Cueca Brava & Bohemia', genero:'Folclore & Tradición Popular', fecha:'Viernes 04 Sep', hora:'20:30', price:'Entrada Liberada', badge:'PREVIA 18', tag:'musica', desc:'Iniciamos el mes de la patria con los mejores exponentes de la cueca brava, empanadas y terremotos.', btn:'Reservar Mesa', link:'index.html#reservas', flyer:'assets/og_banner.jpg' },
-  { name:'Tributo a Los Prisioneros & Rock Latino 80s', genero:'Rock Chileno · Tributo Oficial', fecha:'Sábado 05 Sep', hora:'21:30', price:'Entradas FilaCero', badge:'CONFIRMADO', tag:'musica', desc:'Un recorrido imperdible por los himnos de Jorge González y los clásicos del rock de los 80s y 90s.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_bar.webp' },
-  { name:'Noche Ranchera & Mariachi en Vivo', genero:'Música Popular & Clásicos Mexicanos', fecha:'Viernes 11 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'SHOW ESTELAR', tag:'especial', desc:'Una noche emocionante con lo mejor de las rancheras, baladas campesinas y mariachis en vivo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_ambiente.webp' },
-  { name:'La Fonda Oficial de La Comadre Lola 2026', genero:'Fiestas Patrias · 4 Días de Fiesta', fecha:'16 al 19 Sep', hora:'Desde 13:00', price:'Preventa Disponible', badge:'🔥 FONDA 2026', tag:'carrete', desc:'La fonda más prendida de Quilicura: parrilladas, música en vivo, juegos típicos y el mejor ambiente dieciochero.', btn:'Asegura tu Mesa', link:'index.html#reservas', flyer:'assets/carrusel_comida.webp' },
-  { name:'Piare con Pe (Stand-Up Comedy & Risas)', genero:'Stand-Up Comedy · En Vivo', fecha:'Viernes 25 Sep', hora:'21:00', price:'Entradas FilaCero', badge:'COMEDIA', tag:'especial', desc:'Una de las comediantes más queridas de Chile llega a desatar carcajadas y humor sin filtro.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/galeria_brindis.webp' },
-  { name:'Tributo Mon Laferte & Los Bunkers', genero:'Rock & Balada Chilena', fecha:'Sábado 03 Oct', hora:'21:30', price:'Entradas FilaCero', badge:'MUY PRONTO', tag:'musica', desc:'Una velada apasionada con los mayores éxitos de la música chilena contemporánea en un show íntimo.', btn:'Entradas FilaCero', link:'https://www.filacero.com/', flyer:'assets/carrusel_show.webp' }
+  { name:'Noches de Música en Vivo & Tributos', genero:'Shows en Vivo · Bandas & DJ', fecha:'Viernes y Sábados', hora:'21:30', price:'Reserva tu mesa', badge:'FIN DE SEMANA', tag:'musica', desc:'Las mejores bandas tributo, música en vivo y el mejor ambiente bohemio de Quilicura cada fin de semana.', btn:'Reservar Mesa', link:'#reservas', flyer:'assets/carrusel_show.webp', estado:'activo' },
+  { name:'Noche de Karaoke & Carrete La Comadre', genero:'Karaoke · Animación & Tragos', fecha:'Jueves a Sábado', hora:'21:00', price:'Entrada liberada c/reserva', badge:'CLÁSICO LOLA', tag:'carrete', desc:'Ven con tu grupo a cantar, brindar con nuestra coctelería de autor y pasarlo increíble.', btn:'Reservar Mesa', link:'#reservas', flyer:'assets/galeria_brindis.webp', estado:'activo' },
+  { name:'After Office & Coctelería de la Comadre', genero:'Barra de Autor · Tablas & Spritz', fecha:'Miércoles a Viernes', hora:'Desde 17:00', price:'Ver Carta Digital', badge:'DE LA CASA', tag:'especial', desc:'Desconéctate después del trabajo con nuestros tragos de la casa, sour catedral y tablas para compartir.', btn:'Ver Carta', link:'/carta', flyer:'assets/carrusel_bar.webp', estado:'activo' },
+  { name:'Almuerzos Criollos & Domingos en Familia', genero:'Cocina Chilena · Tradición', fecha:'Viernes a Domingo', hora:'Desde 13:00', price:'Carta de Cocina', badge:'TRADICIÓN', tag:'especial', desc:'Costillar al horno, pastel de choclo, lomo a lo rico, cazuela y tablas criollas para disfrutar en familia.', btn:'Reservar Mesa', link:'#reservas', flyer:'assets/carrusel_comida.webp', estado:'activo' }
 ];
 
 /* ── Render eventos ── */
-function renderEventos() {
+function renderEventosList(list) {
   const grid = document.getElementById('eventosGrid');
   if (!grid) return;
-  grid.innerHTML = EVENTOS.map(e => `
+  if (!Array.isArray(list) || !list.length) {
+    grid.innerHTML = `
+      <div style="grid-column:1/-1;text-align:center;padding:42px 20px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:18px;">
+        <div style="font-size:2rem;margin-bottom:8px;">🎤</div>
+        <div style="font-size:1.1rem;font-weight:700;color:#fff;margin-bottom:6px;">Próximamente anunciaremos nuevos shows</div>
+        <p style="font-size:0.95rem;color:var(--tm);">Reserva tu mesa o síguenos en <a href="https://www.instagram.com/lacomadrelola__/" target="_blank" rel="noopener" style="color:var(--p);">@lacomadrelola__</a>.</p>
+      </div>`;
+    return;
+  }
+  grid.innerHTML = list.map(e => {
+    const isExt = e.link && /^https?:\/\//i.test(e.link);
+    const linkAttrs = isExt ? 'target="_blank" rel="noopener"' : '';
+    return `
     <div class="ev-card">
       <div class="ev-flyer">
         ${e.flyer
-          ? `<img src="${e.flyer}" alt="${e.name}">`
+          ? `<img src="${e.flyer}" alt="${e.name || ''}">`
           : `<div class="ev-flyer-ph">
                <div class="ev-flyer-ph-bg">LOLA</div>
                <div class="ev-flyer-ph-deco"></div>
-               <div class="ev-flyer-ph-sticker">${e.name}</div>
-               <div class="ev-flyer-ph-sub">${e.genero}</div>
+               <div class="ev-flyer-ph-sticker">${e.name || ''}</div>
+               <div class="ev-flyer-ph-sub">${e.genero || ''}</div>
              </div>`
         }
         <div class="ev-overlay"></div>
         <div class="ev-badge">${e.badge || ''}</div>
-        <div class="ev-tag ${e.tag}">${e.genero}</div>
+        <div class="ev-tag ${e.tag || ''}">${e.genero || ''}</div>
       </div>
       <div class="ev-body">
-        <div class="ev-name">${e.name}</div>
+        <div class="ev-name">${e.name || ''}</div>
         <div class="ev-meta">
-          <span>📅 ${e.fecha} · ${e.hora}</span>
+          <span>📅 ${e.fecha || ''}${e.hora ? ' · ' + e.hora : ''}</span>
         </div>
         <div class="ev-desc">${e.desc || ''}</div>
         <div class="ev-footer">
           <div class="ev-price">${e.price || ''}</div>
           ${e.link
-            ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn || 'Ver más'}</button></a>`
+            ? `<a href="${e.link}" ${linkAttrs}><button class="ev-btn">${e.btn || 'Ver más'}</button></a>`
             : `<button class="ev-btn" style="opacity:.5;cursor:default">Próximamente</button>`
           }
         </div>
       </div>
     </div>
-  `).join('');
+  `;
+  }).join('');
+}
+
+function renderEventos() {
+  renderEventosList(EVENTOS);
 }
 
 /* ── Particles ── */
@@ -2950,40 +2963,8 @@ function applySiteContent(data) {
   }
 
   // Eventos
-  if (data.eventos && data.eventos.length) {
-    const grid = document.getElementById('eventosGrid');
-    if (grid) {
-      grid.innerHTML = data.eventos.map(e => `
-        <div class="ev-card">
-          <div class="ev-flyer">
-            ${e.flyer
-              ? `<img src="${e.flyer}" alt="${e.name}">`
-              : `<div class="ev-flyer-ph">
-                   <div class="ev-flyer-ph-bg">LOLA</div>
-                   <div class="ev-flyer-ph-deco"></div>
-                   <div class="ev-flyer-ph-sticker">${e.name}</div>
-                   <div class="ev-flyer-ph-sub">${e.genero}</div>
-                 </div>`
-            }
-            <div class="ev-overlay"></div>
-            <div class="ev-badge">${e.badge || ''}</div>
-            <div class="ev-tag ${e.tag}">${e.genero}</div>
-          </div>
-          <div class="ev-body">
-            <div class="ev-name">${e.name}</div>
-            <div class="ev-meta"><span>📅 ${e.fecha} · ${e.hora}</span></div>
-            <div class="ev-desc">${e.desc || ''}</div>
-            <div class="ev-footer">
-              <div class="ev-price">${e.price || ''}</div>
-              ${e.link
-                ? `<a href="${e.link}" target="_blank" rel="noopener"><button class="ev-btn">${e.btn || 'Ver más'}</button></a>`
-                : `<button class="ev-btn" style="opacity:.5;cursor:default">Próximamente</button>`
-              }
-            </div>
-          </div>
-        </div>
-      `).join('');
-    }
+  if (Array.isArray(data.eventos)) {
+    renderEventosList(data.eventos);
   }
 
   // Footer & Información
