@@ -1887,7 +1887,7 @@ footer{
     <div class="hero-badge">Restaurant · Bar · Eventos · Quilicura</div>
     <h1 class="hero-h1">
       <span class="hero-title-line1">LA</span>
-      <span class="hero-title-line2">COMADRELOLA</span>
+      <span class="hero-title-line2">COMADRE LOLA</span>
     </h1>
     <p class="hero-sub">Gastronomia · Shows en Vivo · El Mejor Carrete</p>
     <div class="hero-btns">
@@ -2950,8 +2950,19 @@ function applySiteContent(data) {
     const h = data.hero;
     const t1 = document.querySelector('.hero-title-line1');
     const t2 = document.querySelector('.hero-title-line2');
-    if (t1 && h.title1) t1.textContent = h.title1;
-    if (t2 && h.title2) t2.textContent = h.title2;
+    if (t1 && h.title1 !== undefined) {
+      t1.textContent = h.title1;
+      t1.style.display = String(h.title1).trim() ? '' : 'none';
+    }
+    if (t2 && h.title2 !== undefined) {
+      t2.textContent = h.title2;
+      t2.style.display = String(h.title2).trim() ? '' : 'none';
+    }
+    const rosesEl = document.getElementById('roses');
+    if (rosesEl) {
+      rosesEl.innerHTML = '';
+      if (h.roses === true) initRoses();
+    }
     const sub = document.querySelector('.hero-sub');
     const badge = document.querySelector('.hero-badge');
     if (sub && h.subtitle) sub.textContent = h.subtitle;
@@ -2999,7 +3010,6 @@ async function initSite() {
   renderCarta();
   updateCartUI();
   initParticles();
-  initRoses();
   setMinDate();
 
   // Detectar parámetros URL (ej: ?mesa=5 o ?action=order)
