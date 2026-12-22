@@ -2175,19 +2175,19 @@ footer{
   </div>
 </div>
 
-<!-- ── POP-UP DE ENTRADA (SOPA DEL DÍA) ── -->
+<!-- ── DESTACADO DE LA SEMANA (AVISO INICIAL EDITABLE) ── -->
 <div class="promo-modal" id="promoModal" role="dialog" aria-modal="true" aria-labelledby="promoTitle" onclick="if(event.target.id==='promoModal')closePromoModal()">
   <div class="promo-card">
     <button class="promo-close" onclick="closePromoModal()" aria-label="Cerrar ventana">✕</button>
-    <div class="promo-badge">🔥 SOLO POR ESTA SEMANA · SOPA DEL DÍA</div>
-    <div class="promo-img-wrap">
-      <img src="assets/carrusel_comida.webp" alt="Sopa de Pollo Casera" class="promo-img">
-      <div class="promo-price-tag">$3.500 CLP</div>
+    <div class="promo-badge" id="promoBadge">🔥 SOLO POR ESTA SEMANA · DESTACADO</div>
+    <div class="promo-img-wrap" id="promoImgWrap">
+      <img src="assets/carrusel_comida.webp" alt="Destacado de la semana" class="promo-img" id="promoImg">
+      <div class="promo-price-tag" id="promoPrice">$3.500 CLP</div>
     </div>
     <h3 class="promo-title" id="promoTitle">🥣 Sopa de Pollo Casera</h3>
-    <p class="promo-desc">Reconfortante caldo casero con tierna presa de pollo, verduras frescas de estación, fideos y el inconfundible sazón criollo de La Comadre Lola.</p>
+    <p class="promo-desc" id="promoDesc">Reconfortante caldo casero con tierna presa de pollo, verduras frescas de estación, fideos y el inconfundible sazón criollo de La Comadre Lola.</p>
     <div class="promo-actions">
-      <a href="/carta" class="promo-btn-main"><span>🍽️ VER CARTA DIGITAL</span> <span>➔</span></a>
+      <a href="/carta" class="promo-btn-main" id="promoBtn" onclick="closePromoModal()"><span>🍽️ VER CARTA DIGITAL</span> <span>➔</span></a>
       <button class="promo-btn-sec" onclick="closePromoModal()">Continuar al sitio web</button>
     </div>
   </div>
@@ -2543,7 +2543,7 @@ window.closeQrModal = function() {
   document.getElementById('qrModal').classList.remove('open');
 };
 
-/* ── PROMO POP-UP (SOPA DEL DÍA) ── */
+/* ── DESTACADO DE LA SEMANA (CONTROLADO DESDE /admin) ── */
 window.openPromoModal = function() {
   const modal = document.getElementById('promoModal');
   if (modal) modal.classList.add('open');
@@ -2554,13 +2554,6 @@ window.closePromoModal = function() {
   if (modal) modal.classList.remove('open');
   sessionStorage.setItem('lola_promo_seen', 'true');
 };
-
-// Disparador automático inteligente al ingresar a la web
-setTimeout(() => {
-  if (!sessionStorage.getItem('lola_promo_seen')) {
-    openPromoModal();
-  }
-}, 1200);
 
 /* ── Eventos data (programación semanal vigente) ── */
 const EVENTOS = [
@@ -2946,6 +2939,47 @@ function applySiteContent(data) {
     const btn2 = document.getElementById('heroBtn2');
     if (btn1 && h.btn1) btn1.textContent = h.btn1;
     if (btn2 && h.btn2) btn2.textContent = h.btn2;
+  }
+
+  // Destacado de la Semana (aviso inicial activable desde /admin)
+  if (data.destacado && data.destacado.activo === true) {
+    const dt = data.destacado;
+    const badgeEl = document.getElementById('promoBadge');
+    const titleEl = document.getElementById('promoTitle');
+    const descEl  = document.getElementById('promoDesc');
+    const priceEl = document.getElementById('promoPrice');
+    const imgWrap = document.getElementById('promoImgWrap');
+    const imgEl   = document.getElementById('promoImg');
+    const btnEl   = document.getElementById('promoBtn');
+
+    if (badgeEl) {
+      badgeEl.textContent = dt.badge || '';
+      badgeEl.style.display = (dt.badge || '').trim() ? '' : 'none';
+    }
+    if (titleEl && dt.titulo !== undefined) titleEl.textContent = dt.titulo;
+    if (descEl && dt.desc !== undefined) {
+      descEl.textContent = dt.desc;
+      descEl.style.display = (dt.desc || '').trim() ? '' : 'none';
+    }
+    if (priceEl) {
+      priceEl.textContent = dt.precio || '';
+      priceEl.style.display = (dt.precio || '').trim() ? '' : 'none';
+    }
+    if (imgWrap && imgEl) {
+      const hasFoto = Boolean((dt.foto || '').trim());
+      imgWrap.style.display = hasFoto ? '' : 'none';
+      if (hasFoto) {
+        imgEl.src = dt.foto;
+        imgEl.alt = dt.titulo || 'Destacado de la semana';
+      }
+    }
+    if (btnEl) {
+      btnEl.href = (dt.link || '/carta').trim() || '/carta';
+      btnEl.innerHTML = `<span>${dt.btn || '🍽️ VER CARTA DIGITAL'}</span> <span>➔</span>`;
+    }
+    if (!sessionStorage.getItem('lola_promo_seen')) {
+      setTimeout(() => openPromoModal(), 900);
+    }
   }
 
   // Eventos

@@ -171,6 +171,8 @@ assert(adminHtml.includes('carta_categorias') && adminHtml.includes('addCartaCat
 assert(adminHtml.includes('inline-price') && adminHtml.includes('toggleEventSuspended'), 'Admin incluye edición inline de precios y suspender/reactivar eventos');
 assert(adminHtml.includes('totalReservas') && adminHtml.includes('r._id') && adminHtml.includes('json.data'), 'Admin usa el contrato real de API (stats/reservas/orders/newsletter)');
 assert(adminHtml.includes('js/qrcode.min.js') && adminHtml.includes('openQrDrawer') && adminHtml.includes('downloadQrPoster'), 'Admin incluye generador y descarga PNG de QR para mesas');
+assert(adminHtml.includes('dActivo') && adminHtml.includes('Destacado de la Semana'), 'Admin permite activar y editar el Destacado de la Semana');
+assert(indexHtml.includes('data.destacado') && indexHtml.includes('promoBadge'), 'Portada muestra el Destacado de la Semana controlado desde /admin');
 
 const cartaJsonPath = path.join(rootDir, 'data/carta-real.json');
 assert(fs.existsSync(cartaJsonPath), 'Catálogo real data/carta-real.json presente');

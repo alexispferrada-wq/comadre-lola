@@ -886,6 +886,65 @@ details.extras-box summary::-webkit-details-marker{display:none;}
       </div>
     </div>
 
+    <div class="section-card" style="border-color:rgba(255,224,102,0.4);">
+      <div class="sec-head" style="margin-bottom:12px;">
+        <div>
+          <h3>⭐ Destacado de la Semana</h3>
+          <p class="sec-sub" style="margin-bottom:0;">Aviso grande que ven los clientes apenas entran a la página (ej. plato del día, promoción o show especial).</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="tag" id="dEstadoTag">Apagado</span>
+          <label class="switch">
+            <input type="checkbox" id="dActivo" onchange="S.destacado.activo=this.checked;updateDestacadoTag();markDirty();">
+            <span class="switch-track"></span>
+            <span style="color:var(--tx);font-size:12.5px;">Activar al entrar</span>
+          </label>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Etiqueta superior</label>
+          <input class="input" id="dBadge" placeholder="Ej: 🔥 SOLO POR ESTA SEMANA · SOPA DEL DÍA" oninput="S.destacado.badge=this.value;markDirty();">
+        </div>
+        <div class="field">
+          <label>Precio (opcional)</label>
+          <input class="input" id="dPrecio" placeholder="Ej: $3.500 CLP" oninput="S.destacado.precio=this.value;markDirty();">
+        </div>
+      </div>
+      <div class="field">
+        <label>Título del destacado</label>
+        <input class="input" id="dTitulo" placeholder="Ej: 🥣 Sopa de Pollo Casera" oninput="S.destacado.titulo=this.value;markDirty();">
+      </div>
+      <div class="field">
+        <label>Descripción</label>
+        <textarea class="textarea" id="dDesc" placeholder="Cuenta brevemente qué incluye o hasta cuándo está..." oninput="S.destacado.desc=this.value;markDirty();"></textarea>
+      </div>
+      <div class="grid-2">
+        <div class="field">
+          <label>Texto del botón</label>
+          <input class="input" id="dBtn" placeholder="Ej: 🍽️ VER CARTA DIGITAL" oninput="S.destacado.btn=this.value;markDirty();">
+        </div>
+        <div class="field">
+          <label>Dónde lleva el botón</label>
+          <input class="input" id="dLink" list="dLinkOpts" placeholder="/carta" oninput="S.destacado.link=this.value;markDirty();">
+          <datalist id="dLinkOpts">
+            <option value="/carta">Ver Carta Digital</option>
+            <option value="/#reservas">Reservar Mesa</option>
+            <option value="/#eventos">Ver Eventos</option>
+          </datalist>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label>Foto del destacado</label>
+        <div class="img-preview-box" id="dFotoPreview">Sin foto</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <input class="input" id="dFoto" placeholder="https://... o sube una foto" style="flex:1;min-width:180px;" oninput="S.destacado.foto=this.value;renderDestacadoPreview();markDirty();">
+          <button class="btn btn-sm btn-primary" type="button" onclick="triggerUpload('destacado')">📁 Subir foto</button>
+          <button class="btn btn-sm btn-danger" type="button" onclick="S.destacado.foto='';document.getElementById('dFoto').value='';renderDestacadoPreview();markDirty();">Quitar foto</button>
+        </div>
+      </div>
+    </div>
+
     <div class="section-card">
       <h3>📍 Horarios y Contacto</h3>
       <p class="sec-sub">Se muestran en el pie de página y en el botón de WhatsApp.</p>
@@ -1209,6 +1268,16 @@ function normalizeState(raw){
   S = {
     ...d,
     hero: d.hero || { title1:'LA COMADRE LOLA', title2:'', subtitle:'', badge:'', btn1:'', btn2:'' },
+    destacado: d.destacado || {
+      activo: false,
+      badge: '🔥 SOLO POR ESTA SEMANA · DESTACADO',
+      titulo: '',
+      precio: '',
+      desc: '',
+      foto: 'assets/carrusel_comida.webp',
+      btn: '🍽️ VER CARTA DIGITAL',
+      link: '/carta'
+    },
     carta_categorias: Array.isArray(d.carta_categorias) && d.carta_categorias.length ? d.carta_categorias : DEFAULT_CATS.map(c => ({...c})),
     carta: Array.isArray(d.carta) ? d.carta : [],
     eventos: Array.isArray(d.eventos) ? d.eventos : [],
@@ -1883,7 +1952,34 @@ async function deleteReserva(id){
 /* ══════════════════════════════════════════
    4. MI LOCAL + EXTRAS
 ══════════════════════════════════════════ */
+function updateDestacadoTag(){
+  const tag = document.getElementById('dEstadoTag');
+  if(!tag) return;
+  const on = Boolean(S.destacado && S.destacado.activo);
+  tag.textContent = on ? '✅ Activo' : 'Apagado';
+  tag.className = 'tag' + (on ? ' ok' : '');
+}
+
+function renderDestacadoPreview(){
+  const box = document.getElementById('dFotoPreview');
+  if(!box) return;
+  const url = (S.destacado && S.destacado.foto || '').trim();
+  box.innerHTML = url ? `<img src="${escAttr(url)}" alt="">` : 'Sin foto (se mostrará solo texto)';
+}
+
 function renderLocalTab(){
+  const dt = S.destacado || {};
+  document.getElementById('dActivo').checked = Boolean(dt.activo);
+  document.getElementById('dBadge').value = dt.badge || '';
+  document.getElementById('dPrecio').value = dt.precio || '';
+  document.getElementById('dTitulo').value = dt.titulo || '';
+  document.getElementById('dDesc').value = dt.desc || '';
+  document.getElementById('dBtn').value = dt.btn || '';
+  document.getElementById('dLink').value = dt.link || '';
+  document.getElementById('dFoto').value = dt.foto || '';
+  updateDestacadoTag();
+  renderDestacadoPreview();
+
   document.getElementById('fAddress').value = S.footer.address || '';
   document.getElementById('fPhone').value = S.footer.phone || '';
   document.getElementById('fHours').value = S.footer.hours || '';
@@ -2093,6 +2189,9 @@ document.getElementById('fileInput').addEventListener('change', async function(e
     } else if(_uploadCtx.kind === 'evento' && _uploadCtx.idx !== null){
       S.eventos[_uploadCtx.idx].flyer = finalUrl;
       openEventoDrawer(_uploadCtx.idx);
+    } else if(_uploadCtx.kind === 'destacado'){
+      S.destacado.foto = finalUrl;
+      renderLocalTab();
     } else if(_uploadCtx.kind === 'carousel'){
       S.carousel.push({ src: finalUrl });
       renderLocalTab();
