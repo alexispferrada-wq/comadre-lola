@@ -11,7 +11,7 @@ const carta_categorias = [
   { id: 'cocteleria_clasica', area: 'barra', emoji: '🍸', label: 'Coctelería Clásica', orden: 1, compact: false },
   { id: 'spritz', area: 'barra', emoji: '🍊', label: 'Spritz', orden: 2, compact: false },
   { id: 'sour', area: 'barra', emoji: '🍋', label: 'Sour', orden: 3, compact: false },
-  { id: 'cocteleria_comadre', area: 'barra', emoji: '🌹', label: 'Coctelería de la Comadre', orden: 4, compact: false },
+  { id: 'cocteleria_comadre', area: 'barra', emoji: '🥂', label: 'Coctelería de la Comadre', orden: 4, compact: false },
   { id: 'sin_alcohol', area: 'barra', emoji: '🌿', label: 'Las Comadres Sobrias · Sin Alcohol', orden: 5, compact: false },
   { id: 'jugos_bebidas', area: 'barra', emoji: '🥤', label: 'Jugos y Bebidas', orden: 6, compact: true },
   { id: 'destilados', area: 'barra', emoji: '🥃', label: 'Destilados y Licores', orden: 7, compact: true },

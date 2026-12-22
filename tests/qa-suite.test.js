@@ -147,7 +147,7 @@ const decoded = JSON.parse(JSON.stringify(mockPayload));
 assert(decoded.app === 'comadre_lola' && decoded.items.length === 2, 'Comanda serializada decodifica con fidelidad del 100%');
 
 /* ── LAB 5: SITIO PRINCIPAL Y RESERVAS ── */
-console.log('\n🌹 LAB 5: Sitio Principal (index.html) — Reservas y Eventos');
+console.log('\nLAB 5: Sitio Principal (index.html) — Reservas y Eventos');
 const indexHtml = fs.readFileSync(path.join(publicDir, 'index.html'), 'utf-8');
 
 assert(indexHtml.includes('id="reservas"'), 'Sección de reservas accesible');
@@ -223,6 +223,16 @@ assert(dockerfile.includes('COPY backend/server.js') && dockerfile.includes('COP
 assert(dockerignore.includes('.local-vps') && dockerignore.includes('.env*'), '.dockerignore excluye secretos y respaldos locales');
 assert(deploySh.includes('docker compose up -d --build lola-backend'), 'scripts/deploy.sh reconstruye únicamente lola-backend');
 assert(serverJs.includes('sendViaResend') && serverJs.includes('mail-plantilla') && serverJs.includes('artemisa.photo@gmail.com'), 'Motor de despacho automático de correos configurado (VPS / Resend)');
+
+// Cero rosas en todo el proyecto
+const noRoseFiles = [
+  ...htmlFiles.map(f => path.join(publicDir, f)),
+  path.join(publicDir, 'favicon.svg'),
+  path.join(rootDir, 'backend/server.js'),
+  path.join(rootDir, 'data/carta-real.json')
+];
+const anyRose = noRoseFiles.some(f => fs.readFileSync(f, 'utf-8').includes('🌹'));
+assert(!anyRose, 'Cero íconos de rosa (🌹) en sitio, admin, carta, favicon, backend y catálogo');
 
 /* ── RESULTADOS FINALES ── */
 console.log('\n======================================================');

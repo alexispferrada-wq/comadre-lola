@@ -343,7 +343,6 @@ body::before {
   box-shadow: 8px 8px 0px var(--p);
   background: #000000;
 }
-.hero-roses{font-size:20px;letter-spacing:10px;opacity:.6;margin-top:8px;}
 
 /* ── CAROUSEL A PANTALLA COMPLETA ── */
 .hero-carousel-wrap{
@@ -1849,7 +1848,7 @@ footer{
 
 <!-- ── NAV ── -->
 <nav class="nav" id="nav">
-  <div class="nav-logo" onclick="scrollTo(0,0)">🌹 La Comadre Lola</div>
+  <div class="nav-logo" onclick="scrollTo(0,0)">La Comadre Lola</div>
   <div class="nav-links">
     <a class="nav-link" href="carta.html" style="color:var(--p);font-weight:800;">🍽️ Carta Digital</a>
     <a class="nav-link" onclick="scrollToId('eventos')">Eventos</a>
@@ -1878,7 +1877,6 @@ footer{
     <div class="hero-carousel-overlay"></div>
   </div>
   <div class="hero-particles" id="particles"></div>
-  <div class="roses" id="roses"></div>
 
   <button class="hero-arrow hero-prev" onclick="goSlide((_carouselIdx - 1 + _carouselSlides.length) % _carouselSlides.length)" aria-label="Foto anterior">‹</button>
   <button class="hero-arrow hero-next" onclick="goSlide((_carouselIdx + 1) % _carouselSlides.length)" aria-label="Foto siguiente">›</button>
@@ -1895,7 +1893,6 @@ footer{
       <button class="btn-sec" id="heroBtn2" onclick="scrollToId('reservas')">🎉 Reservar Mesa</button>
       <button class="btn-sec" id="heroBtn3" onclick="scrollToId('eventos')">🎤 Eventos</button>
     </div>
-    <div class="hero-roses">🌹🌹🌹</div>
   </div>
 
   <div class="hero-carousel-dots" id="carouselDots"></div>
@@ -2052,7 +2049,7 @@ footer{
 <footer id="footer">
   <div class="footer-inner">
     <div>
-      <div class="footer-brand">🌹 La Comadre Lola</div>
+      <div class="footer-brand">La Comadre Lola</div>
       <div class="footer-tag">Espacio que rompe esquemas — Quilicura</div>
       <div class="footer-social">
         <a class="soc-btn" href="https://www.instagram.com/lacomadrelola__/" target="_blank" rel="noopener" aria-label="Instagram">📸</a>
@@ -2108,7 +2105,7 @@ footer{
 <!-- ── MODAL DE BIENVENIDA (ONBOARDING) ── -->
 <div class="onboarding-modal" id="welcomeModal" onclick="if(event.target===this)closeWelcomeModal()">
   <div class="onboarding-card">
-    <div class="onboarding-icon">🌹</div>
+    <div class="onboarding-icon">🍽️</div>
     <h3 class="onboarding-title">¡HOLA, BIENVENIDO!</h3>
     <p class="onboarding-sub">Elige cómo deseas iniciar tu experiencia hoy en La Comadre Lola</p>
     <div class="onboarding-table-pill" id="welcomeMesaBadge">📍 Mesa: Sin asignar</div>
@@ -2648,23 +2645,6 @@ function initParticles() {
   }
 }
 
-function initRoses() {
-  const c = document.getElementById('roses');
-  if (!c) return;
-  for (let i = 0; i < 12; i++) {
-    const s = document.createElement('span');
-    s.textContent = '🌹';
-    s.style.cssText = `
-      left:${Math.random()*100}%;
-      font-size:${0.8+Math.random()*0.8}rem;
-      animation-duration:${12+Math.random()*14}s;
-      animation-delay:${Math.random()*14}s;
-      opacity:0;
-    `;
-    c.appendChild(s);
-  }
-}
-
 /* ── Nav fecha minima ── */
 function setMinDate() {
   const inp = document.querySelector('input[name="fecha"]');
@@ -2957,11 +2937,6 @@ function applySiteContent(data) {
     if (t2 && h.title2 !== undefined) {
       t2.textContent = h.title2;
       t2.style.display = String(h.title2).trim() ? '' : 'none';
-    }
-    const rosesEl = document.getElementById('roses');
-    if (rosesEl) {
-      rosesEl.innerHTML = '';
-      if (h.roses === true) initRoses();
     }
     const sub = document.querySelector('.hero-sub');
     const badge = document.querySelector('.hero-badge');

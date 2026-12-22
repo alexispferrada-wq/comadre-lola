@@ -363,7 +363,7 @@ body::before{
 
 <div class="hdr">
   <div class="hdr-brand">
-    🌹 La Comadre Lola <span class="hdr-badge">GARZÓN</span>
+    La Comadre Lola <span class="hdr-badge">GARZÓN</span>
   </div>
   <div class="hdr-actions">
     <a href="/" class="hdr-btn">Ver Carta</a>
@@ -635,7 +635,7 @@ async function confirmCurrentOrder() {
 function shareOrderWhatsApp() {
   if (!_currentScannedPayload) return;
   const data = _currentScannedPayload;
-  let text = `🌹 *COMANDA LA COMADRE LOLA* 🌹\n`;
+  let text = `🍽️ *COMANDA LA COMADRE LOLA*\n`;
   text += `📍 *${data.mesa.toUpperCase()}*\n`;
   text += `⏰ *Hora:* ${new Date(data.ts || Date.now()).toLocaleTimeString('es-CL', {hour:'2-digit', minute:'2-digit'})} hrs\n`;
   text += `────────────────────\n`;

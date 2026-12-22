@@ -340,8 +340,8 @@ app.patch('/api/admin/reservations/:id', requireAuth, async (req, res) => {
     // no avisaba a nadie, el cliente nunca sabía si quedó confirmada.
     if (row.telefono && (row.estado === 'confirmada' || row.estado === 'cancelada')) {
       const msg = row.estado === 'confirmada'
-        ? `¡Hola ${row.nombre}! 🌹 Tu reserva para el *${row.fecha} a las ${row.hora} hrs* (${row.personas} personas) quedó *confirmada* ✅ Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
-        : `Hola ${row.nombre}, tu reserva para el ${row.fecha} a las ${row.hora} hrs lamentablemente no la podemos confirmar. Escríbenos por acá si quieres coordinar otra fecha/horario 🌹`;
+        ? `¡Hola ${row.nombre}! Tu reserva para el *${row.fecha} a las ${row.hora} hrs* (${row.personas} personas) quedó *confirmada* ✅ Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
+        : `Hola ${row.nombre}, tu reserva para el ${row.fecha} a las ${row.hora} hrs lamentablemente no la podemos confirmar. Escríbenos por acá si quieres coordinar otra fecha/horario.`;
       await sendWhatsAppLola(row.telefono, msg);
     }
     res.json({
