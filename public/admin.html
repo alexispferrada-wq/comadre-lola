@@ -321,7 +321,7 @@ a{color:inherit;}
 }
 .dish-row{
   display:grid;
-  grid-template-columns:minmax(0,1fr) 136px 86px 76px;
+  grid-template-columns:minmax(0,1fr) 136px 76px 132px;
   align-items:center;
   gap:10px;
   padding:10px 14px;
@@ -1463,17 +1463,19 @@ function renderCartaList(){
   container.innerHTML = matches.map(({ item, idx }, rowPos) => {
     const cat = catById[item.cat];
     const visible = item.disponible !== false;
+    const isDest = isItemDestacado(item);
     const priceOk = hasPrice(item.precio);
     const priceVal = priceOk ? item.precio : '';
     const lacksDesc = !compactIds.has(item.cat) && !(item.desc || '').trim();
     return `
-      <div class="dish-row ${visible ? '' : 'hidden-item'}" data-idx="${idx}">
+      <div class="dish-row ${visible ? '' : 'hidden-item'}" data-idx="${idx}" style="${isDest ? 'background:rgba(255,224,102,0.06);box-shadow:inset 3px 0 0 #FFE066;' : ''}">
         <div class="dish-main">
           ${item.foto ? `<img src="${escAttr(item.foto)}" class="dish-thumb" alt="" loading="lazy">` : ''}
           <div class="dish-info">
             <div class="dish-name">${escHtml(item.nombre || 'Sin nombre')}</div>
             <div class="dish-sub">
               <span>${escHtml((cat && cat.emoji) || '🍽️')} ${escHtml((cat && cat.label) || item.cat)}</span>
+              ${isDest ? `<span class="tag warn">⭐ Destacado al entrar</span>` : ''}
               ${item.subgrupo ? `<span class="tag">${escHtml(item.subgrupo)}</span>` : ''}
               ${item.badge ? `<span class="tag ok">${escHtml(item.badge)}</span>` : ''}
               ${lacksDesc ? `<span class="tag s">Sin desc</span>` : ''}
@@ -1495,16 +1497,80 @@ function renderCartaList(){
             <span class="switch-track"></span>
             <span class="hide-sm">${visible ? 'On' : 'Off'}</span>
           </label>
-          <button class="btn btn-sm" onclick="openDishDrawer(${idx})">✏️ Editar</button>
+          <div style="display:flex;gap:6px;justify-content:flex-end;">
+            <button class="btn btn-sm ${isDest ? 'btn-warn' : ''}" title="${isDest ? 'Quitar como destacado al entrar' : 'Destacar este producto al entrar a la web'}" onclick="toggleItemDestacado(${idx}, false)" aria-label="Destacar ${escAttr(item.nombre)}">⭐</button>
+            <button class="btn btn-sm" onclick="openDishDrawer(${idx})">✏️ Editar</button>
+          </div>
         </div>
       </div>
     `;
   }).join('');
 }
 
+function isItemDestacado(item){
+  return Boolean(item && S.destacado && S.destacado.activo === true && S.destacado.itemId && S.destacado.itemId === item.id);
+}
+
+function syncDestacadoFromItem(item){
+  if(!isItemDestacado(item)) return;
+  const cat = S.carta_categorias.find(c => c.id === item.cat);
+  S.destacado.titulo = item.nombre || 'Destacado';
+  S.destacado.precio = hasPrice(item.precio) ? fmtCLP(item.precio) + ' CLP' : '';
+  S.destacado.desc = item.desc || '';
+  if(item.foto) S.destacado.foto = item.foto;
+  S.destacado.badge = `🔥 DESTACADO DE HOY · ${(cat ? cat.label : 'LA COMADRE LOLA').toUpperCase()}`;
+  if(document.getElementById('dTitulo')) renderLocalTab();
+}
+
+function toggleItemDestacado(idx, fromDrawer = false){
+  const item = S.carta[idx];
+  if(!item) return;
+
+  // Caso A: ya es el destacado actual -> confirmar desactivación
+  if(isItemDestacado(item)){
+    const ok = confirm(`¿Desactivar "${item.nombre || 'este producto'}" como Destacado al entrar a la web?`);
+    if(!ok) return;
+    S.destacado.activo = false;
+    S.destacado.itemId = null;
+    markDirty();
+    renderCartaTab();
+    renderLocalTab();
+    if(fromDrawer) openDishDrawer(idx);
+    showToast('Destacado desactivado (recuerda Guardar y Publicar)');
+    return;
+  }
+
+  // Caso B: hay otro producto/aviso destacado -> avisar que se va a desactivar
+  if(S.destacado && S.destacado.activo === true && (S.destacado.titulo || S.destacado.itemId)){
+    const prevName = S.destacado.titulo || 'el producto destacado actual';
+    const nextName = item.nombre || 'este producto';
+    const ok = confirm(`Actualmente está destacado "${prevName}".\n\nSolo puede haber 1 producto destacado a la vez.\nSe va a desactivar "${prevName}" para destacar "${nextName}".\n\n¿Deseas continuar?`);
+    if(!ok) return;
+  }
+
+  const cat = S.carta_categorias.find(c => c.id === item.cat);
+  S.destacado = {
+    activo: true,
+    itemId: item.id,
+    badge: `🔥 DESTACADO DE HOY · ${(cat ? cat.label : 'LA COMADRE LOLA').toUpperCase()}`,
+    titulo: item.nombre || 'Destacado',
+    precio: hasPrice(item.precio) ? fmtCLP(item.precio) + ' CLP' : '',
+    desc: item.desc || '',
+    foto: item.foto || 'assets/carrusel_comida.webp',
+    btn: '🍽️ VER CARTA DIGITAL',
+    link: '/carta'
+  };
+  markDirty();
+  renderCartaTab();
+  renderLocalTab();
+  if(fromDrawer) openDishDrawer(idx);
+  showToast(`⭐ "${item.nombre || 'Producto'}" es ahora el Destacado al entrar (recuerda Guardar y Publicar)`);
+}
+
 function updateInlinePrice(idx, inputEl){
   const v = inputEl.value.trim();
   S.carta[idx].precio = v === '' ? null : Number(v);
+  syncDestacadoFromItem(S.carta[idx]);
   inputEl.closest('.price-wrap').classList.toggle('empty', !hasPrice(S.carta[idx].precio));
   const total = S.carta.length;
   const noPrice = S.carta.filter(i => !hasPrice(i.precio)).length;
@@ -1551,23 +1617,33 @@ function addCartaItem(){
 function openDishDrawer(idx){
   const it = S.carta[idx];
   if(!it) return;
+  const isDest = isItemDestacado(it);
   _drawerCtx = { kind:'carta', idx };
   document.getElementById('drawerTitle').textContent = it.nombre ? `Editar: ${it.nombre}` : 'Nuevo producto';
   document.getElementById('drawerBody').innerHTML = `
+    <div style="margin-bottom:14px;padding:12px;border-radius:10px;border:1.5px solid ${isDest ? '#FFE066' : 'var(--bd)'};background:${isDest ? 'rgba(255,224,102,0.10)' : 'rgba(255,255,255,0.03)'};display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+      <div style="flex:1;min-width:170px;">
+        <div style="font-size:13.5px;font-weight:800;color:${isDest ? '#FFE066' : 'var(--tx)'};">${isDest ? '⭐ Este es el Destacado actual' : '⭐ Destacar al entrar a la web'}</div>
+        <div style="font-size:11.5px;color:var(--tm);margin-top:2px;">${isDest ? 'Se muestra apenas entran a lacomadrelola.cl.' : 'Solo 1 producto a la vez. Si hay otro activo se desactivará.'}</div>
+      </div>
+      <button type="button" class="btn btn-sm ${isDest ? 'btn-danger' : 'btn-warn'}" onclick="toggleItemDestacado(${idx}, true)">
+        ${isDest ? 'Quitar destacado' : '⭐ Destacar este'}
+      </button>
+    </div>
     <div class="field">
       <label>Nombre del plato o trago</label>
       <input class="input" value="${escAttr(it.nombre || '')}" placeholder="Ej: Terremoto La Comadre"
-        oninput="S.carta[${idx}].nombre=this.value;markDirty();">
+        oninput="S.carta[${idx}].nombre=this.value;syncDestacadoFromItem(S.carta[${idx}]);markDirty();">
     </div>
     <div class="grid-2">
       <div class="field">
         <label>Precio CLP (vacío = Consultar)</label>
         <input class="input" type="number" inputmode="numeric" value="${hasPrice(it.precio) ? escAttr(it.precio) : ''}" placeholder="Consultar"
-          oninput="S.carta[${idx}].precio=this.value.trim()===''?null:Number(this.value);markDirty();">
+          oninput="S.carta[${idx}].precio=this.value.trim()===''?null:Number(this.value);syncDestacadoFromItem(S.carta[${idx}]);markDirty();">
       </div>
       <div class="field">
         <label>Categoría</label>
-        <select class="select" onchange="S.carta[${idx}].cat=this.value;const cc=S.carta_categorias.find(x=>x.id===this.value);if(cc)S.carta[${idx}].area=cc.area;markDirty();">
+        <select class="select" onchange="S.carta[${idx}].cat=this.value;const cc=S.carta_categorias.find(x=>x.id===this.value);if(cc)S.carta[${idx}].area=cc.area;syncDestacadoFromItem(S.carta[${idx}]);markDirty();">
           ${catOptionsHtml(it.cat)}
         </select>
       </div>
@@ -1587,14 +1663,14 @@ function openDishDrawer(idx){
     <div class="field">
       <label>Descripción</label>
       <textarea class="textarea" placeholder="Ingredientes o breve descripción..."
-        oninput="S.carta[${idx}].desc=this.value;markDirty();">${escHtml(it.desc || '')}</textarea>
+        oninput="S.carta[${idx}].desc=this.value;syncDestacadoFromItem(S.carta[${idx}]);markDirty();">${escHtml(it.desc || '')}</textarea>
     </div>
     <div class="field">
       <label>Foto del producto</label>
       <div class="img-preview-box">${it.foto ? `<img src="${escAttr(it.foto)}" alt="">` : 'Sin foto (se muestra tarjeta limpia)'}</div>
       <div style="display:flex;gap:8px;">
         <input class="input" value="${escAttr(it.foto || '')}" placeholder="https://..." style="flex:1;"
-          oninput="S.carta[${idx}].foto=this.value;markDirty();">
+          oninput="S.carta[${idx}].foto=this.value;syncDestacadoFromItem(S.carta[${idx}]);markDirty();">
         <button class="btn btn-sm btn-primary" type="button" onclick="triggerUpload('carta', ${idx})">📁 Subir</button>
       </div>
     </div>
@@ -1612,8 +1688,13 @@ function openDishDrawer(idx){
 }
 
 function removeCartaItem(idx){
-  const name = (S.carta[idx] && S.carta[idx].nombre) || 'este producto';
+  const item = S.carta[idx];
+  const name = (item && item.nombre) || 'este producto';
   if(!confirm(`¿Eliminar "${name}" de la carta?`)) return;
+  if(isItemDestacado(item)){
+    S.destacado.activo = false;
+    S.destacado.itemId = null;
+  }
   S.carta.splice(idx, 1);
   markDirty();
   closeDrawer();
@@ -2185,6 +2266,7 @@ document.getElementById('fileInput').addEventListener('change', async function(e
 
     if(_uploadCtx.kind === 'carta' && _uploadCtx.idx !== null){
       S.carta[_uploadCtx.idx].foto = finalUrl;
+      syncDestacadoFromItem(S.carta[_uploadCtx.idx]);
       openDishDrawer(_uploadCtx.idx);
     } else if(_uploadCtx.kind === 'evento' && _uploadCtx.idx !== null){
       S.eventos[_uploadCtx.idx].flyer = finalUrl;

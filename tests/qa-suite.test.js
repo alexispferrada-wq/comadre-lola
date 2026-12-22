@@ -172,6 +172,7 @@ assert(adminHtml.includes('inline-price') && adminHtml.includes('toggleEventSusp
 assert(adminHtml.includes('totalReservas') && adminHtml.includes('r._id') && adminHtml.includes('json.data'), 'Admin usa el contrato real de API (stats/reservas/orders/newsletter)');
 assert(adminHtml.includes('js/qrcode.min.js') && adminHtml.includes('openQrDrawer') && adminHtml.includes('downloadQrPoster'), 'Admin incluye generador y descarga PNG de QR para mesas');
 assert(adminHtml.includes('dActivo') && adminHtml.includes('Destacado de la Semana'), 'Admin permite activar y editar el Destacado de la Semana');
+assert(adminHtml.includes('toggleItemDestacado') && adminHtml.includes('Se va a desactivar'), 'Admin permite destacar 1 solo producto desde la carta con aviso de reemplazo');
 assert(indexHtml.includes('data.destacado') && indexHtml.includes('promoBadge'), 'Portada muestra el Destacado de la Semana controlado desde /admin');
 
 const cartaJsonPath = path.join(rootDir, 'data/carta-real.json');
