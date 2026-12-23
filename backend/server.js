@@ -10,6 +10,7 @@ const helmet     = require('helmet');
 const rateLimit  = require('express-rate-limit');
 
 const app  = express();
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3001;
 
 /* ── WhatsApp (Evolution API) — aviso al cliente cuando Maite confirma una
@@ -19,7 +20,7 @@ const EVO_URL = process.env.EVO_URL || 'http://evolution-api:8080';
 const EVO_KEY = process.env.EVOLUTION_API_KEY || '';
 const EVO_INSTANCE = process.env.EVOLUTION_INSTANCE || 'lacomdrelola';
 async function sendWhatsAppLola(phone, text) {
-  if (!phone || !EVO_KEY) { console.error('sendWhatsAppLola: falta phone o EVO_KEY'); return false; }
+  if (process.env.EVO_ENABLED !== 'true' || !phone || !EVO_KEY) return false;
   // Número de pruebas del proyecto: no existe en WhatsApp (Evolution da 400).
   if (String(phone) === (process.env.TEST_PHONE || '10000000000')) { console.log('sendWhatsAppLola: [test] envío omitido'); return true; }
   try {
@@ -191,7 +192,7 @@ async function sendViaResend(opts) {
     const r = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: `Bearer ${process.env.RESEND_API_KEY}`, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ from: process.env.LOLA_MAIL_FROM || 'La Comadre Lola <contacto@tusitioya.cl>', to: String(opts.to).split(',').map((x) => x.trim()).filter(Boolean), reply_to: opts.replyTo || getAdminEmails()[0], subject: opts.subject, html: opts.html, text: opts.text }),
+      body: JSON.stringify({ from: process.env.LOLA_MAIL_FROM || 'La Comadre Lola <reservas@redisa.cl>', to: String(opts.to).split(',').map((x) => x.trim()).filter(Boolean), reply_to: opts.replyTo || getAdminEmails()[0], subject: opts.subject, html: opts.html, text: opts.text }),
       signal: AbortSignal.timeout(15000),
     });
     if (!r.ok) throw new Error(`Resend respondió ${r.status}: ${(await r.text()).slice(0, 160)}`);
@@ -335,17 +336,29 @@ app.patch('/api/admin/reservations/:id', requireAuth, async (req, res) => {
       return res.status(404).json({ ok: false, error: 'Reserva no encontrada' });
     }
     const row = result.rows[0];
-    // 2026-09-22: cuando Maite confirma (o cancela) una reserva que llegó
-    // por WhatsApp, se le avisa al cliente por el mismo canal -- antes esto
-    // no avisaba a nadie, el cliente nunca sabía si quedó confirmada.
-    if (row.telefono && (row.estado === 'confirmada' || row.estado === 'cancelada')) {
-      const msg = row.estado === 'confirmada'
-        ? `¡Hola ${row.nombre}! Tu reserva para el *${row.fecha} a las ${row.hora} hrs* (${row.personas} personas) quedó *confirmada* ✅ Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
-        : `Hola ${row.nombre}, tu reserva para el ${row.fecha} a las ${row.hora} hrs lamentablemente no la podemos confirmar. Escríbenos por acá si quieres coordinar otra fecha/horario.`;
-      await sendWhatsAppLola(row.telefono, msg);
+    let mailRes = null;
+    if (row.estado === 'confirmada' || row.estado === 'cancelada') {
+      if (row.email) {
+        mailRes = await sendMail({
+          from: `"La Comadre Lola" <${process.env.EMAIL_USER}>`,
+          to: row.email,
+          replyTo: getAdminEmails()[0],
+          subject: row.estado === 'confirmada'
+            ? 'Reserva confirmada — La Comadre Lola'
+            : 'Actualización de tu reserva — La Comadre Lola',
+          html: M.correoEstadoReserva(row, row.estado),
+        });
+      }
+      if (row.telefono) {
+        const msg = row.estado === 'confirmada'
+          ? `¡Hola ${row.nombre}! Tu reserva para el *${row.fecha} a las ${row.hora} hrs* (${row.personas} personas) quedó *confirmada* ✅ Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
+          : `Hola ${row.nombre}, tu reserva para el ${row.fecha} a las ${row.hora} hrs lamentablemente no la podemos confirmar. Escríbenos por acá si quieres coordinar otra fecha/horario.`;
+        await sendWhatsAppLola(row.telefono, msg);
+      }
     }
     res.json({
       ok: true,
+      emailSent: Boolean(mailRes && mailRes.ok),
       data: {
         _id: row.id,
         nombre: row.nombre,
@@ -687,8 +700,9 @@ app.post('/api/reservations', async (req, res) => {
 
     const reserva = { nombre, email, telefono, fecha, hora, personas, mensaje, origen };
     const adminRecipients = getAdminEmails();
+    let adminMailRes = null;
     if (adminRecipients.length > 0) {
-      await sendMail({
+      adminMailRes = await sendMail({
         from: `"La Comadre Lola Reservas" <${process.env.EMAIL_USER}>`,
         to: adminRecipients.join(', '),
         replyTo: email || undefined,
@@ -697,10 +711,9 @@ app.post('/api/reservations', async (req, res) => {
       });
     }
 
-    // Confirmación al cliente: por correo si lo dio, si no por WhatsApp
-    // (reserva hecha desde el bot, el teléfono ya es el mismo chat).
+    let clientMailRes = null;
     if (email) {
-      await sendMail({
+      clientMailRes = await sendMail({
         from: `"La Comadre Lola" <${process.env.EMAIL_USER}>`,
         to: email,
         replyTo: adminRecipients[0],
@@ -708,10 +721,13 @@ app.post('/api/reservations', async (req, res) => {
         html: M.correoCliente(reserva),
       });
     }
-    // Si no hay email (reserva por WhatsApp), no se manda "recibida" acá --
-    // el bot ya se lo dijo en el mismo chat al cerrar la reserva.
 
-    res.json({ ok: true, id: result.rows[0].id });
+    res.json({
+      ok: true,
+      id: result.rows[0].id,
+      adminEmailSent: Boolean(adminMailRes && adminMailRes.ok),
+      clientEmailSent: Boolean(clientMailRes && clientMailRes.ok),
+    });
   } catch (err) {
     console.error(err);
     res.status(500).json({ ok: false, error: 'Error interno' });

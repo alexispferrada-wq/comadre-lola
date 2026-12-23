@@ -226,6 +226,9 @@ assert(dockerfile.includes('COPY backend/server.js') && dockerfile.includes('COP
 assert(dockerignore.includes('.local-vps') && dockerignore.includes('.env*'), '.dockerignore excluye secretos y respaldos locales');
 assert(deploySh.includes('docker compose up -d --build lola-backend'), 'scripts/deploy.sh reconstruye únicamente lola-backend');
 assert(serverJs.includes('sendViaResend') && serverJs.includes('mail-plantilla') && serverJs.includes('artemisa.photo@gmail.com'), 'Motor de despacho automático de correos configurado (VPS / Resend)');
+const mailPlantillaJs = fs.readFileSync(path.join(rootDir, 'backend/mail-plantilla.js'), 'utf-8');
+assert(mailPlantillaJs.includes('correoEstadoReserva'), 'Plantilla correoEstadoReserva para confirmar/cancelar reservas presente');
+assert(serverJs.includes("trust proxy") && serverJs.includes('correoEstadoReserva'), 'Backend configura trust proxy y envía correo al confirmar/cancelar reservas');
 
 // Cero rosas en todo el proyecto
 const noRoseFiles = [

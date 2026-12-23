@@ -849,7 +849,8 @@ details.extras-box summary::-webkit-details-marker{display:none;}
     <div class="sec-head">
       <div>
         <h2 class="sec-title">📅 Reservas</h2>
-        <p class="sec-sub" id="resSummary">Cargando reservas...</p>
+        <p class="sec-sub">Las reservas de la web llegan aquí y a tu correo. Al tocar <b>Confirmar</b> o <b>Cancelar</b>, enviamos correo automático al cliente.</p>
+        <p class="sec-sub" id="resSummary" style="margin-top:4px;">Cargando reservas...</p>
       </div>
       <button class="btn btn-sm" onclick="loadReservas()">↻ Actualizar</button>
     </div>
@@ -1972,6 +1973,12 @@ function renderReservas(){
 
   listEl.innerHTML = filtered.map(r => {
     const phoneDigits = String(r.telefono || '').replace(/[^0-9]/g, '');
+    const waText = r.estado === 'confirmada'
+      ? `¡Hola ${r.nombre || ''}! Tu reserva en La Comadre Lola para el ${r.fecha || ''} a las ${r.hora || ''} hrs (${r.personas || ''} pers.) está confirmada. Te esperamos en Manuel Antonio Matta 1269, Quilicura.`
+      : r.estado === 'cancelada'
+        ? `Hola ${r.nombre || ''}, sobre tu reserva en La Comadre Lola del ${r.fecha || ''} a las ${r.hora || ''} hrs: lamentablemente no pudimos confirmarla. ¿Coordinamos otra fecha u horario?`
+        : `Hola ${r.nombre || ''}, te escribimos de La Comadre Lola por tu solicitud de reserva del ${r.fecha || ''} a las ${r.hora || ''} hrs (${r.personas || ''} pers.).`;
+    const waUrl = phoneDigits ? `https://wa.me/${phoneDigits}?text=${encodeURIComponent(waText)}` : '';
     const stTag = r.estado === 'confirmada' ? 'ok' : r.estado === 'cancelada' ? 'err' : 'warn';
     const createdStr = r.createdAt ? new Date(r.createdAt).toLocaleDateString('es-CL') : '';
     return `
@@ -1991,7 +1998,7 @@ function renderReservas(){
           ${r.mensaje ? `<div class="res-msg">“${escHtml(r.mensaje)}”</div>` : ''}
         </div>
         <div class="res-actions">
-          ${phoneDigits ? `<a class="btn btn-sm" href="https://wa.me/${phoneDigits}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
+          ${waUrl ? `<a class="btn btn-sm" href="${escAttr(waUrl)}" target="_blank" rel="noopener">💬 WhatsApp</a>` : ''}
           ${r.estado !== 'confirmada' ? `<button class="btn btn-sm btn-ok" onclick="updateResEstado(${r._id}, 'confirmada')">✓ Confirmar</button>` : ''}
           ${r.estado !== 'cancelada' ? `<button class="btn btn-sm btn-warn" onclick="updateResEstado(${r._id}, 'cancelada')">✕ Cancelar</button>` : ''}
           <button class="btn btn-sm btn-danger" onclick="deleteReserva(${r._id})">🗑️</button>
@@ -2010,7 +2017,11 @@ async function updateResEstado(id, estado){
     });
     const json = await res.json();
     if(json.ok){
-      showToast(`Reserva #${id} → ${estado}`);
+      if(json.emailSent){
+        showToast(`✅ Reserva #${id} ${estado} · Correo enviado al cliente`);
+      } else {
+        showToast(`Reserva #${id} → ${estado}`);
+      }
       await loadReservas();
     } else {
       showToast(json.error || 'No se pudo actualizar', 'err');

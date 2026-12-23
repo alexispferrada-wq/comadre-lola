@@ -63,6 +63,26 @@ function correoAdministradora(r, urlPanel, prueba = false) {
   });
 }
 
+function correoEstadoReserva(r, estado) {
+  const confirmada = estado === 'confirmada';
+  if (confirmada) {
+    return plantilla({
+      asunto: 'Reserva confirmada — La Comadre Lola',
+      titulo: `¡Tu reserva está confirmada, ${r.nombre}!`,
+      intro: `Te esperamos el <strong>${esc(fechaHora(r))}</strong> en <strong>Manuel Antonio Matta 1269, Quilicura</strong> (a pasos del Metro Lo Cruzat, Línea 3).`,
+      filas: [['Nombre', r.nombre], ['Fecha y hora', fechaHora(r)], ['Personas', r.personas]],
+      aviso: 'Si necesitas cambiar la hora o cancelar, escríbenos por WhatsApp al +56 9 3461 9145.',
+    });
+  }
+  return plantilla({
+    asunto: 'Actualización de tu reserva — La Comadre Lola',
+    titulo: `Actualización sobre tu reserva, ${r.nombre}`,
+    intro: `Lamentablemente no pudimos confirmar tu solicitud para el <strong>${esc(fechaHora(r))}</strong>. Escríbenos por WhatsApp y coordinamos otra fecha u horario.`,
+    filas: [['Nombre', r.nombre], ['Fecha y hora', fechaHora(r)], ['Personas', r.personas]],
+    aviso: 'Contacto directo por WhatsApp: +56 9 3461 9145.',
+  });
+}
+
 function correoPrueba(destinos, remitente) {
   return plantilla({
     prueba: true,
@@ -73,4 +93,4 @@ function correoPrueba(destinos, remitente) {
   });
 }
 
-module.exports = { esc, plantilla, correoCliente, correoAdministradora, correoPrueba };
+module.exports = { esc, plantilla, correoCliente, correoAdministradora, correoEstadoReserva, correoPrueba };
