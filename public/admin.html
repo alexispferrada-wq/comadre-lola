@@ -771,6 +771,9 @@ details.extras-box summary::-webkit-details-marker{display:none;}
     <button class="tab-btn" data-tab="reservas" onclick="switchTab('reservas', this)" role="tab">
       📅 Reservas <span class="tab-count" id="tabCountReservas">0</span>
     </button>
+    <button class="tab-btn" data-tab="club" onclick="switchTab('club', this)" role="tab">
+      💬 Club <span class="tab-count" id="tabCountClub">0</span>
+    </button>
     <button class="tab-btn" data-tab="local" onclick="switchTab('local', this)" role="tab">
       ⚙️ Mi Local
     </button>
@@ -868,7 +871,58 @@ details.extras-box summary::-webkit-details-marker{display:none;}
     <div class="res-list" id="reservasList"></div>
   </section>
 
-  <!-- ══ 4. MI LOCAL ══ -->
+  <!-- ══ 4. CLUB DE LA COMADRE (WHATSAPP) ══ -->
+  <section id="pane-club" class="tab-pane">
+    <div class="sec-head">
+      <div>
+        <h2 class="sec-title">💬 Club de la Comadre (WhatsApp)</h2>
+        <p class="sec-sub">Todos los clientes que ingresan su WhatsApp quedan guardados aquí sin costo mensual. Rescátalos en Excel, contactos del celular o escríbeles directo.</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-sm btn-primary" onclick="openAddClubDrawer()">+ Agregar número</button>
+        <button class="btn btn-sm btn-magenta" onclick="openQrDrawer('club')">📲 QR del Club</button>
+        <button class="btn btn-sm" onclick="loadClub()">↻ Actualizar</button>
+      </div>
+    </div>
+
+    <div class="kpi-row" style="grid-template-columns:repeat(3,1fr);">
+      <div class="kpi">
+        <div class="kpi-label">Total socios</div>
+        <div class="kpi-val p" id="clubKpiTotal">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Nuevos (últimos 7 días)</div>
+        <div class="kpi-val" id="clubKpiWeek">0</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Con cumpleaños</div>
+        <div class="kpi-val s" id="clubKpiBday">0</div>
+      </div>
+    </div>
+
+    <div class="section-card" style="padding:14px;margin-bottom:14px;">
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px;">
+        <button class="btn btn-sm btn-ok" onclick="copyClubNumbers()">📋 Copiar números</button>
+        <button class="btn btn-sm btn-primary" onclick="downloadClubCsv()">⬇️ Descargar Excel (.csv)</button>
+        <button class="btn btn-sm" onclick="downloadClubVcf()">📱 Contactos celular (.vcf)</button>
+      </div>
+      <div class="field" style="margin-bottom:0;">
+        <label for="clubWaTemplate">Plantilla de mensaje WhatsApp (1 a 1)</label>
+        <textarea class="textarea" id="clubWaTemplate" style="min-height:64px;" oninput="saveClubTemplate(this.value)"></textarea>
+        <p class="sec-sub" style="margin-top:4px;font-size:12px;">Usa <code>{nombre}</code> para personalizar cada saludo al tocar el botón WhatsApp.</p>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="toolbar-row">
+        <input id="clubSearch" class="input" style="flex:1;min-width:190px;" placeholder="Buscar por nombre o WhatsApp..." oninput="renderClubList()">
+        <span class="sec-sub" id="clubCountLabel" style="margin:0;">Mostrando 0 socios</span>
+      </div>
+    </div>
+    <div class="res-list" id="clubList"></div>
+  </section>
+
+  <!-- ══ 5. MI LOCAL ══ -->
   <section id="pane-local" class="tab-pane">
     <div class="sec-head">
       <div>
@@ -1166,8 +1220,10 @@ let _cNoDesc = false;
 let _cHidden = false;
 
 let _reservas = [];
+let _club = [];
 let _orders = [];
 let _newsletter = [];
+const DEFAULT_CLUB_WA_TPL = '¡Hola {nombre}! Somos La Comadre Lola. Te contamos las novedades y promos de esta semana en el local.';
 
 let _uploadCtx = null; // { kind: 'carta'|'evento'|'carousel'|'galeria', idx }
 let _drawerCtx = null; // { kind: 'carta'|'evento'|'cats', idx }
@@ -1259,6 +1315,7 @@ function switchTab(tab, btn){
   if(tab === 'carta') renderCartaTab();
   if(tab === 'eventos') renderEventos();
   if(tab === 'reservas') loadReservas();
+  if(tab === 'club') loadClub();
   if(tab === 'local') renderLocalTab();
   history.replaceState(null, '', tab === 'carta' ? '/admin' : `/admin?tab=${tab}`);
 }
@@ -1360,6 +1417,8 @@ async function loadStats(){
       rBadge.className = 'tab-count' + (pend > 0 ? ' warn' : '');
       document.getElementById('extraOrdersCount').textContent = Number(data.ordersPendientes || data.totalOrders || 0);
       document.getElementById('extraNlCount').textContent = Number(data.newsletter || 0);
+      const cBadge = document.getElementById('tabCountClub');
+      if(cBadge) cBadge.textContent = Number(data.clubMembers || 0);
     }
   } catch(_){}
 }
@@ -2042,6 +2101,244 @@ async function deleteReserva(id){
 }
 
 /* ══════════════════════════════════════════
+   4. CLUB DE LA COMADRE (WHATSAPP, SIN CORREO)
+══════════════════════════════════════════ */
+function getClubTemplate(){
+  try {
+    return localStorage.getItem('lola_club_wa_tpl') || DEFAULT_CLUB_WA_TPL;
+  } catch(_){
+    return DEFAULT_CLUB_WA_TPL;
+  }
+}
+
+function saveClubTemplate(val){
+  try { localStorage.setItem('lola_club_wa_tpl', val); } catch(_){}
+  renderClubList();
+}
+
+function formatWaDisplay(wa){
+  const d = String(wa || '').replace(/\D/g, '');
+  if(d.length === 11 && d.startsWith('569')){
+    return `+56 9 ${d.slice(3, 7)} ${d.slice(7)}`;
+  }
+  return wa || '';
+}
+
+function getFilteredClub(){
+  const q = (document.getElementById('clubSearch')?.value || '').trim().toLowerCase();
+  if(!q) return _club;
+  return _club.filter(m =>
+    `${m.nombre||''} ${m.whatsapp||''} ${m.origen||''} ${m.cumpleanos||''}`.toLowerCase().includes(q)
+  );
+}
+
+async function loadClub(){
+  const tplEl = document.getElementById('clubWaTemplate');
+  if(tplEl && !tplEl.value) tplEl.value = getClubTemplate();
+  try {
+    const res = await authFetch(API + '/api/admin/club');
+    const json = await res.json();
+    if(json.ok){
+      _club = Array.isArray(json.data) ? json.data : [];
+      const weekAgo = Date.now() - 7 * 24 * 60 * 60 * 1000;
+      const newWeek = _club.filter(m => m.createdAt && new Date(m.createdAt).getTime() >= weekAgo).length;
+      const withBday = _club.filter(m => (m.cumpleanos || '').trim() !== '').length;
+      document.getElementById('clubKpiTotal').textContent = _club.length;
+      document.getElementById('clubKpiWeek').textContent = newWeek;
+      document.getElementById('clubKpiBday').textContent = withBday;
+      document.getElementById('tabCountClub').textContent = _club.length;
+      renderClubList();
+    } else {
+      showToast(json.error || 'No se pudo cargar el Club', 'err');
+    }
+  } catch(_){
+    document.getElementById('clubList').innerHTML = `<div class="empty-box">Error cargando socios del Club.</div>`;
+  }
+}
+
+function renderClubList(){
+  const el = document.getElementById('clubList');
+  if(!el) return;
+  const rows = getFilteredClub();
+  const countEl = document.getElementById('clubCountLabel');
+  if(countEl) countEl.textContent = `Mostrando ${rows.length} de ${_club.length} socios`;
+
+  if(!rows.length){
+    el.innerHTML = `<div class="empty-box">${_club.length ? 'No hay socios con ese filtro.' : 'Aún no hay números registrados. Comparte el enlace <b>lacomadrelola.cl/club</b> o imprime el QR del Club.'}</div>`;
+    return;
+  }
+
+  const tpl = document.getElementById('clubWaTemplate')?.value || getClubTemplate();
+  el.innerHTML = rows.map(m => {
+    const digits = String(m.whatsapp || '').replace(/\D/g, '');
+    const saludoNombre = (m.nombre || '').trim() || 'amig@';
+    const waText = encodeURIComponent(tpl.replace(/\{nombre\}/gi, saludoNombre));
+    const waHref = `https://wa.me/${digits}?text=${waText}`;
+    const fecha = m.createdAt ? new Date(m.createdAt).toLocaleDateString('es-CL') : '';
+    const displayWa = formatWaDisplay(m.whatsapp);
+    return `
+      <div class="res-card">
+        <div class="res-info">
+          <div class="res-top">
+            <span class="res-name">${escHtml((m.nombre || '').trim() || 'Sin nombre')}</span>
+            <span class="tag ok">${escHtml(displayWa)}</span>
+            ${m.cumpleanos ? `<span class="tag s">🎂 ${escHtml(m.cumpleanos)}</span>` : ''}
+            <span class="tag">${escHtml(m.origen || 'web')}</span>
+          </div>
+          <div class="res-details">
+            ${fecha ? `<span>📅 Registrado: ${escHtml(fecha)}</span>` : ''}
+          </div>
+        </div>
+        <div class="res-actions">
+          <a class="btn btn-sm btn-ok" href="${escAttr(waHref)}" target="_blank" rel="noopener">💬 WhatsApp</a>
+          <button class="btn btn-sm" onclick="copySingleClubNumber('${escAttr(m.whatsapp)}')" title="Copiar número">📋</button>
+          <button class="btn btn-sm btn-danger" onclick="deleteClubMember(${m._id})" title="Eliminar socio">🗑️</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function copySingleClubNumber(wa){
+  navigator.clipboard.writeText(wa)
+    .then(() => showToast(`✅ Copiado: ${formatWaDisplay(wa)}`))
+    .catch(() => showToast('No se pudo copiar', 'err'));
+}
+
+function copyClubNumbers(){
+  const rows = getFilteredClub();
+  if(!rows.length){ showToast('No hay números para copiar', 'warn'); return; }
+  navigator.clipboard.writeText(rows.map(m => m.whatsapp).join('\n'))
+    .then(() => showToast(`✅ ${rows.length} números copiados`))
+    .catch(() => showToast('No se pudo copiar', 'err'));
+}
+
+function csvCell(v){
+  return `"${String(v == null ? '' : v).replace(/"/g, '""')}"`;
+}
+
+function downloadBlob(content, mime, filename){
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function downloadClubCsv(){
+  const rows = getFilteredClub();
+  if(!rows.length){ showToast('No hay socios para descargar', 'warn'); return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const lines = [
+    ['Nombre', 'WhatsApp', 'Cumpleaños', 'Origen', 'Fecha'].map(csvCell).join(','),
+    ...rows.map(m => [
+      m.nombre || '',
+      m.whatsapp || '',
+      m.cumpleanos || '',
+      m.origen || 'web',
+      m.createdAt ? new Date(m.createdAt).toLocaleDateString('es-CL') : ''
+    ].map(csvCell).join(','))
+  ];
+  downloadBlob('\uFEFF' + lines.join('\r\n'), 'text/csv;charset=utf-8;', `club-comadre-lola-${today}.csv`);
+  showToast(`✅ Excel (.csv) descargado (${rows.length} socios)`);
+}
+
+function vcardEscape(v){
+  return String(v == null ? '' : v).replace(/\r?\n/g, ' ').replace(/([;,\\])/g, '\\$1').trim();
+}
+
+function downloadClubVcf(){
+  const rows = getFilteredClub();
+  if(!rows.length){ showToast('No hay socios para exportar', 'warn'); return; }
+  const today = new Date().toISOString().slice(0, 10);
+  const cards = rows.map(m => {
+    const label = (m.nombre || '').trim() || formatWaDisplay(m.whatsapp);
+    const note = m.cumpleanos ? `Club de la Comadre · Cumple: ${m.cumpleanos}` : 'Club de la Comadre';
+    return [
+      'BEGIN:VCARD',
+      'VERSION:3.0',
+      `FN:${vcardEscape('Club Lola - ' + label)}`,
+      `TEL;TYPE=CELL:${String(m.whatsapp || '').trim()}`,
+      `NOTE:${vcardEscape(note)}`,
+      'END:VCARD'
+    ].join('\r\n');
+  }).join('\r\n');
+  downloadBlob(cards + '\r\n', 'text/vcard;charset=utf-8;', `club-comadre-lola-${today}.vcf`);
+  showToast(`✅ Contactos (.vcf) descargados (${rows.length} socios)`);
+}
+
+async function deleteClubMember(id){
+  if(!confirm('¿Eliminar este número del Club de la Comadre?')) return;
+  try {
+    const res = await authFetch(`${API}/api/admin/club/${id}`, { method:'DELETE' });
+    const json = await res.json();
+    if(json.ok){
+      showToast('Número eliminado del Club');
+      await loadClub();
+      loadStats();
+    } else {
+      showToast(json.error || 'No se pudo eliminar', 'err');
+    }
+  } catch(_){ showToast('Error eliminando socio', 'err'); }
+}
+
+function openAddClubDrawer(){
+  _drawerCtx = { kind:'club_add' };
+  document.getElementById('drawerTitle').textContent = '➕ Agregar número al Club';
+  document.getElementById('drawerBody').innerHTML = `
+    <p class="sec-sub" style="margin-bottom:14px;">Agrega manualmente el WhatsApp de un cliente que se inscribió en el local.</p>
+    <div class="field">
+      <label for="addClubWa">Número de WhatsApp *</label>
+      <input class="input" id="addClubWa" type="tel" inputmode="tel" placeholder="+56 9 1234 5678">
+    </div>
+    <div class="field">
+      <label for="addClubNombre">Nombre (opcional)</label>
+      <input class="input" id="addClubNombre" type="text" maxlength="120" placeholder="Ej: Camila">
+    </div>
+    <div class="field">
+      <label for="addClubCumple">Cumpleaños DD/MM (opcional)</label>
+      <input class="input" id="addClubCumple" type="text" maxlength="10" placeholder="Ej: 14/08">
+    </div>
+  `;
+  document.getElementById('drawerFoot').innerHTML = `
+    <button class="btn btn-sm" onclick="closeDrawer()">Cancelar</button>
+    <button class="btn btn-primary btn-sm" onclick="saveManualClubMember()">💾 Guardar socio</button>
+  `;
+  openDrawer();
+  setTimeout(() => document.getElementById('addClubWa')?.focus(), 80);
+}
+
+async function saveManualClubMember(){
+  const whatsapp = (document.getElementById('addClubWa')?.value || '').trim();
+  const nombre = (document.getElementById('addClubNombre')?.value || '').trim();
+  const cumpleanos = (document.getElementById('addClubCumple')?.value || '').trim();
+  if(whatsapp.replace(/\D/g, '').length < 8){
+    showToast('Ingresa un número de WhatsApp válido', 'warn');
+    return;
+  }
+  try {
+    const res = await authFetch(API + '/api/admin/club', {
+      method:'POST',
+      headers:{ 'Content-Type':'application/json' },
+      body: JSON.stringify({ whatsapp, nombre, cumpleanos })
+    });
+    const json = await res.json();
+    if(json.ok){
+      closeDrawer();
+      showToast(json.isNew ? '✅ Socio agregado al Club' : '✅ Socio actualizado en el Club');
+      await loadClub();
+      loadStats();
+    } else {
+      showToast(json.error || 'No se pudo guardar', 'err');
+    }
+  } catch(_){ showToast('Error guardando socio', 'err'); }
+}
+
+/* ══════════════════════════════════════════
    4. MI LOCAL + EXTRAS
 ══════════════════════════════════════════ */
 function updateDestacadoTag(){
@@ -2299,38 +2596,49 @@ document.getElementById('fileInput').addEventListener('change', async function(e
   }
 });
 
-/* ── GENERADOR DE CÓDIGO QR PARA MESAS ── */
+/* ── GENERADOR DE CÓDIGO QR (CARTA Y CLUB) ── */
 let _qrDirectSenior = false;
+let _qrMode = 'carta'; // 'carta' | 'club'
 
 function getQrUrl(){
+  if(_qrMode === 'club') return 'https://lacomadrelola.cl/club';
   const base = 'https://lacomadrelola.cl/carta';
   return _qrDirectSenior ? `${base}?accesible=1` : base;
 }
 
-function openQrDrawer(){
+function openQrDrawer(mode){
+  if(mode === 'carta' || mode === 'club') _qrMode = mode;
   _drawerCtx = { kind:'qr' };
+  const isClub = _qrMode === 'club';
   const url = getQrUrl();
-  document.getElementById('drawerTitle').textContent = '📲 Código QR para Mesas';
+  document.getElementById('drawerTitle').textContent = isClub ? '📲 QR Club de la Comadre' : '📲 Código QR para Mesas';
   document.getElementById('drawerBody').innerHTML = `
-    <p class="sec-sub" style="margin-bottom:14px;">Los clientes escanean este QR desde su mesa y ven la carta al instante en su celular (con opción de <b>Modo Adulto Mayor</b>).</p>
+    <div class="pill-group" style="margin-bottom:14px;">
+      <button class="pill ${!isClub?'active':''}" onclick="openQrDrawer('carta')">🍽️ QR Carta Digital</button>
+      <button class="pill ${isClub?'active-s':''}" onclick="openQrDrawer('club')">💬 QR Club WhatsApp</button>
+    </div>
+    <p class="sec-sub" style="margin-bottom:14px;">${isClub
+      ? 'Los clientes escanean este QR y dejan su número de WhatsApp en 10 segundos. Se guarda directo en la pestaña <b>Club</b>.'
+      : 'Los clientes escanean este QR desde su mesa y ven la carta al instante en su celular (con opción de <b>Modo Adulto Mayor</b>).'}</p>
     <div style="background:#FFFFFF;padding:18px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;margin-bottom:14px;box-shadow:0 8px 24px rgba(0,0,0,0.4);">
       <div id="adminQrBox" style="width:240px;height:240px;display:flex;align-items:center;justify-content:center;"></div>
       <div style="color:#111118;font-size:12px;font-weight:800;word-break:break-all;text-align:center;" id="adminQrUrlText">${escHtml(url)}</div>
     </div>
+    ${isClub ? '' : `
     <label class="switch" style="margin-bottom:16px;width:100%;justify-content:space-between;padding:10px 12px;background:rgba(255,255,255,0.04);border:1px solid var(--bd);border-radius:10px;">
       <span style="font-size:12.5px;color:var(--tx);">Abrir directo en Modo Adulto Mayor (<code>?accesible=1</code>)</span>
-      <input type="checkbox" ${_qrDirectSenior?'checked':''} onchange="_qrDirectSenior=this.checked;openQrDrawer();">
+      <input type="checkbox" ${_qrDirectSenior?'checked':''} onchange="_qrDirectSenior=this.checked;openQrDrawer('carta');">
       <span class="switch-track"></span>
-    </label>
+    </label>`}
     <div style="display:grid;gap:10px;">
-      <button class="btn btn-primary btn-lg" onclick="downloadQrPoster()">⬇️ Descargar Afiche Mesa (PNG)</button>
+      <button class="btn btn-primary btn-lg" onclick="downloadQrPoster()">⬇️ Descargar Afiche ${isClub ? 'Club' : 'Mesa'} (PNG)</button>
       <div class="grid-2" style="gap:8px;">
         <button class="btn" onclick="downloadQrOnly()">⬇️ Solo QR (PNG)</button>
         <button class="btn" onclick="printQrPoster()">🖨️ Imprimir</button>
       </div>
-      <button class="btn" onclick="copyQrUrl()">📋 Copiar enlace de la carta</button>
+      <button class="btn" onclick="copyQrUrl()">📋 Copiar enlace ${isClub ? 'del club' : 'de la carta'}</button>
     </div>
-    <p class="sec-sub" style="margin-top:14px;font-size:12px;">💡 Consejo: puedes imprimir el afiche en tamaño media carta o A5 y plastificarlo para cada mesa.</p>
+    <p class="sec-sub" style="margin-top:14px;font-size:12px;">💡 Consejo: puedes imprimir el afiche en tamaño media carta o A5 y plastificarlo para cada mesa o barra.</p>
   `;
   document.getElementById('drawerFoot').innerHTML = `
     <a href="${escAttr(url)}" target="_blank" class="btn btn-sm">👁️ Probar link</a>
@@ -2425,9 +2733,10 @@ async function buildQrPosterDataUrl(){
   ctx.fillText('RESTAURANT · BAR · EVENTOS', W / 2, 222);
 
   // Llamado claro
+  const isClub = _qrMode === 'club';
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = 'bold 46px sans-serif';
-  ctx.fillText(_qrDirectSenior ? 'CARTA LETRA GRANDE' : 'ESCANEA PARA VER LA CARTA', W / 2, 315);
+  ctx.font = 'bold 44px sans-serif';
+  ctx.fillText(isClub ? 'ÚNETE AL CLUB DE LA COMADRE' : (_qrDirectSenior ? 'CARTA LETRA GRANDE' : 'ESCANEA PARA VER LA CARTA'), W / 2, 315);
 
   // Caja blanca QR
   const qrSize = 680;
@@ -2441,10 +2750,10 @@ async function buildQrPosterDataUrl(){
   const qrCanvas = await buildQrSourceCanvas(qrSize);
   ctx.drawImage(qrCanvas, boxX + boxPad, boxY + boxPad, qrSize, qrSize);
 
-  // Nota accesibilidad
+  // Nota inferior
   ctx.fillStyle = '#FFE066';
-  ctx.font = 'bold 32px sans-serif';
-  ctx.fillText('👓 Incluye Modo Adulto Mayor (Letra Grande)', W / 2, 1185);
+  ctx.font = 'bold 29px sans-serif';
+  ctx.fillText(isClub ? 'ESCANEA Y DEJA TU WHATSAPP PARA PROMOS Y EVENTOS' : '👓 Incluye Modo Adulto Mayor (Letra Grande)', W / 2, 1185);
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = 'bold 28px monospace';
@@ -2466,8 +2775,10 @@ async function downloadQrPoster(){
   try {
     showToast('⏳ Generando afiche HD...', 'warn');
     const url = await buildQrPosterDataUrl();
-    const suffix = _qrDirectSenior ? '-Adulto-Mayor' : '';
-    triggerDownload(url, `QR-Mesa-La-Comadre-Lola${suffix}.png`);
+    const fname = _qrMode === 'club'
+      ? 'QR-Club-La-Comadre-Lola.png'
+      : `QR-Mesa-La-Comadre-Lola${_qrDirectSenior ? '-Adulto-Mayor' : ''}.png`;
+    triggerDownload(url, fname);
     showToast('✅ Afiche PNG descargado');
   } catch(e){ showToast('Error generando afiche: ' + e.message, 'err'); }
 }
@@ -2481,8 +2792,10 @@ async function downloadQrOnly(){
     ctx.fillStyle = '#FFFFFF';
     ctx.fillRect(0, 0, 860, 860);
     ctx.drawImage(qrCanvas, 50, 50, 760, 760);
-    const suffix = _qrDirectSenior ? '-Adulto-Mayor' : '';
-    triggerDownload(out.toDataURL('image/png'), `QR-Solo-La-Comadre-Lola${suffix}.png`);
+    const fname = _qrMode === 'club'
+      ? 'QR-Solo-Club-La-Comadre-Lola.png'
+      : `QR-Solo-La-Comadre-Lola${_qrDirectSenior ? '-Adulto-Mayor' : ''}.png`;
+    triggerDownload(out.toDataURL('image/png'), fname);
     showToast('✅ QR PNG descargado');
   } catch(e){ showToast('Error generando QR: ' + e.message, 'err'); }
 }
@@ -2508,7 +2821,7 @@ if(checkAuth()){
   loadStats();
   loadCmsContent().then(() => {
     const tabParam = new URLSearchParams(window.location.search).get('tab');
-    if(tabParam && ['carta','eventos','reservas','local','cms'].includes(tabParam)){
+    if(tabParam && ['carta','eventos','reservas','club','local','cms'].includes(tabParam)){
       switchTab(tabParam === 'cms' ? 'carta' : tabParam);
     }
   });

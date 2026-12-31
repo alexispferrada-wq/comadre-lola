@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Club de la Comadre — La Comadre Lola</title>
+<meta name="description" content="Únete gratis al Club de la Comadre dejando tu WhatsApp. Recibe promos, cartelera de shows y beneficios del local en Quilicura.">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+@font-face{
+  font-family:'BudmoJiggler';
+  src:url('assets/BudmoJiggler.TTF') format('truetype');
+  font-weight:normal;font-style:normal;font-display:swap;
+}
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+:root{
+  --p:#00fadd;
+  --s:#e10e89;
+  --bg:#08080c;
+  --card:rgba(18,18,28,0.96);
+  --tx:#f8fafc;
+  --tm:#9aa4b2;
+  --bd:rgba(255,255,255,0.1);
+  --ok:#39ff7a;
+  --err:#ff6b6b;
+  --ft:'BudmoJiggler',cursive;
+  --fb:'Inter',system-ui,-apple-system,sans-serif;
+}
+html,body{min-height:100%;}
+body{
+  font-family:var(--fb);
+  background:var(--bg);
+  color:var(--tx);
+  display:flex;
+  flex-direction:column;
+  position:relative;
+}
+body::before{
+  content:'';
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-color:#08080c;
+  background-image:
+    linear-gradient(180deg, rgba(8,8,12,0.82) 0%, rgba(8,8,12,0.94) 100%),
+    url('assets/fondo_oficial.webp');
+  background-size:cover, 460px;
+  background-repeat:no-repeat, repeat;
+  background-position:center center;
+}
+.topbar{
+  position:sticky;
+  top:0;
+  z-index:20;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  padding:12px 16px;
+  background:rgba(10,10,16,0.92);
+  backdrop-filter:blur(12px);
+  border-bottom:1px solid var(--bd);
+}
+.nav-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:9px 13px;
+  border-radius:10px;
+  border:1px solid var(--bd);
+  background:rgba(255,255,255,0.06);
+  color:var(--tx);
+  font-size:13px;
+  font-weight:700;
+  text-decoration:none;
+  min-height:42px;
+}
+.nav-btn:hover{border-color:var(--p);}
+.nav-btn.primary{background:var(--p);color:#041412;border-color:var(--p);}
+.wrap{
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:28px 16px 40px;
+}
+.club-card{
+  width:100%;
+  max-width:460px;
+  background:var(--card);
+  border:1px solid rgba(0,250,221,0.35);
+  border-radius:20px;
+  padding:28px 22px;
+  box-shadow:0 20px 55px rgba(0,0,0,0.55);
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:6px 12px;
+  border-radius:999px;
+  background:rgba(225,14,137,0.18);
+  border:1px solid rgba(225,14,137,0.45);
+  color:#ff84c8;
+  font-size:12px;
+  font-weight:800;
+  letter-spacing:0.3px;
+  margin-bottom:14px;
+}
+h1{
+  font-family:var(--ft);
+  font-size:clamp(1.9rem, 7vw, 2.5rem);
+  line-height:1.05;
+  color:#fff;
+  letter-spacing:1px;
+  margin-bottom:10px;
+}
+h1 span{color:var(--p);}
+.subtitle{
+  font-size:14.5px;
+  line-height:1.5;
+  color:var(--tm);
+  margin-bottom:22px;
+}
+.perks{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:8px;
+  margin-bottom:22px;
+}
+.perk{
+  background:rgba(255,255,255,0.04);
+  border:1px solid var(--bd);
+  border-radius:12px;
+  padding:10px 6px;
+  text-align:center;
+  font-size:11.5px;
+  font-weight:700;
+  color:#e2e8f0;
+}
+.perk span{display:block;font-size:18px;margin-bottom:4px;}
+.field{margin-bottom:14px;}
+.field label{
+  display:block;
+  font-size:12.5px;
+  font-weight:700;
+  color:#dbe2ea;
+  margin-bottom:6px;
+}
+.field label .opt{
+  font-weight:500;
+  color:var(--tm);
+}
+.input{
+  width:100%;
+  min-height:50px;
+  padding:12px 14px;
+  border-radius:12px;
+  border:2px solid var(--bd);
+  background:#0c0d14;
+  color:#fff;
+  font-size:16px;
+  font-family:var(--fb);
+  outline:none;
+  transition:border-color .15s, box-shadow .15s;
+}
+.input:focus{
+  border-color:var(--p);
+  box-shadow:0 0 0 3px rgba(0,250,221,0.18);
+}
+.input::placeholder{color:#6b7280;}
+.hint{
+  font-size:11.5px;
+  color:var(--tm);
+  margin-top:5px;
+}
+.btn-join{
+  width:100%;
+  min-height:54px;
+  border:none;
+  border-radius:14px;
+  background:linear-gradient(135deg, var(--s) 0%, #c00c75 100%);
+  color:#fff;
+  font-size:16px;
+  font-weight:900;
+  font-family:var(--fb);
+  cursor:pointer;
+  margin-top:6px;
+  box-shadow:0 10px 26px rgba(225,14,137,0.35);
+  transition:transform .12s, opacity .12s;
+}
+.btn-join:active{transform:scale(0.98);}
+.btn-join:disabled{opacity:0.6;cursor:wait;}
+.msg{
+  margin-top:14px;
+  font-size:13.5px;
+  font-weight:700;
+  min-height:20px;
+  text-align:center;
+}
+.msg.err{color:var(--err);}
+.msg.ok{color:var(--ok);}
+.privacy{
+  margin-top:14px;
+  text-align:center;
+  font-size:11.5px;
+  color:var(--tm);
+  line-height:1.4;
+}
+.success-box{
+  display:none;
+  text-align:center;
+  padding:8px 0 4px;
+}
+.success-box.show{display:block;}
+.success-icon{
+  width:64px;
+  height:64px;
+  border-radius:50%;
+  margin:0 auto 14px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:32px;
+  background:rgba(57,255,122,0.14);
+  border:2px solid var(--ok);
+}
+.success-title{
+  font-size:21px;
+  font-weight:900;
+  color:#fff;
+  margin-bottom:8px;
+}
+.success-wa{
+  display:inline-block;
+  padding:7px 14px;
+  border-radius:999px;
+  background:rgba(0,250,221,0.12);
+  border:1px solid rgba(0,250,221,0.35);
+  color:var(--p);
+  font-weight:800;
+  font-size:15px;
+  margin-bottom:14px;
+}
+.success-desc{
+  font-size:14px;
+  color:var(--tm);
+  line-height:1.5;
+  margin-bottom:20px;
+}
+.success-actions{
+  display:grid;
+  gap:10px;
+}
+.btn-sec{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  min-height:48px;
+  border-radius:12px;
+  text-decoration:none;
+  font-weight:800;
+  font-size:15px;
+  border:1px solid var(--bd);
+  background:rgba(255,255,255,0.06);
+  color:#fff;
+}
+.btn-sec.accent{
+  background:var(--p);
+  color:#041412;
+  border-color:var(--p);
+}
+.link-reset{
+  margin-top:14px;
+  background:none;
+  border:none;
+  color:var(--tm);
+  font-size:12.5px;
+  text-decoration:underline;
+  cursor:pointer;
+}
+footer{
+  text-align:center;
+  padding:16px 16px 26px;
+  font-size:12px;
+  color:var(--tm);
+}
+footer a{color:var(--p);text-decoration:none;font-weight:700;}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a href="/" class="nav-btn">← Inicio</a>
+  <a href="/carta" class="nav-btn primary">🍽️ Ver Carta</a>
+</header>
+
+<main class="wrap">
+  <section class="club-card" aria-labelledby="clubTitle">
+    <div id="clubFormWrap">
+      <div class="badge">💬 GRATIS · SIN CORREO</div>
+      <h1 id="clubTitle">CLUB DE LA <span>COMADRE</span></h1>
+      <p class="subtitle">Déjanos tu número de WhatsApp para recibir panoramas, promos y beneficios exclusivos del local.</p>
+
+      <div class="perks">
+        <div class="perk"><span>🎉</span>Promos primero</div>
+        <div class="perk"><span>🎤</span>Fechas de shows</div>
+        <div class="perk"><span>🎂</span>Saludo cumple</div>
+      </div>
+
+      <form id="clubForm" novalidate>
+        <div class="field">
+          <label for="clubWhatsapp">Tu número de WhatsApp *</label>
+          <input type="tel" inputmode="tel" autocomplete="tel" class="input" id="clubWhatsapp" name="whatsapp" placeholder="+56 9 1234 5678" required>
+          <div class="hint">Puedes escribir 9 1234 5678 o +56 9 1234 5678.</div>
+        </div>
+        <div class="field">
+          <label for="clubNombre">Tu nombre <span class="opt">(opcional)</span></label>
+          <input type="text" autocomplete="name" maxlength="80" class="input" id="clubNombre" name="nombre" placeholder="Ej: Camila">
+        </div>
+        <div class="field">
+          <label for="clubCumple">Tu cumpleaños <span class="opt">(opcional, DD/MM)</span></label>
+          <input type="text" maxlength="10" class="input" id="clubCumple" name="cumpleanos" placeholder="Ej: 14/08">
+        </div>
+        <button type="submit" class="btn-join" id="clubSubmitBtn">💬 Quiero unirme al Club</button>
+        <div class="msg" id="clubFormMsg" role="status" aria-live="polite"></div>
+      </form>
+      <p class="privacy">Sin spam. Tu número queda guardado solo en La Comadre Lola para avisarte novedades por WhatsApp.</p>
+    </div>
+
+    <div class="success-box" id="clubSuccessBox">
+      <div class="success-icon">✅</div>
+      <div class="success-title" id="clubSuccessTitle">¡Ya eres parte del Club!</div>
+      <div class="success-wa" id="clubSuccessWa">+56 9 ...</div>
+      <p class="success-desc" id="clubSuccessDesc">Guardamos tu número de WhatsApp. Pronto te contaremos las promos y eventos de la semana.</p>
+      <div class="success-actions">
+        <a href="/carta" class="btn-sec accent">🍽️ Ver la Carta</a>
+        <a href="/#reservas" class="btn-sec">📅 Reservar Mesa</a>
+      </div>
+      <button type="button" class="link-reset" onclick="resetClubForm()">Cambiar o agregar otro número</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  La Comadre Lola · Manuel Antonio Matta 1269, Quilicura · <a href="/">Ir al inicio</a>
+</footer>
+
+<script>
+const formWrap = document.getElementById('clubFormWrap');
+const successBox = document.getElementById('clubSuccessBox');
+const form = document.getElementById('clubForm');
+const waInput = document.getElementById('clubWhatsapp');
+const nameInput = document.getElementById('clubNombre');
+const bdayInput = document.getElementById('clubCumple');
+const submitBtn = document.getElementById('clubSubmitBtn');
+const msgEl = document.getElementById('clubFormMsg');
+
+function formatWa(wa) {
+  const d = String(wa || '').replace(/\D/g, '');
+  if (d.length === 11 && d.startsWith('569')) {
+    return `+56 9 ${d.slice(3, 7)} ${d.slice(7)}`;
+  }
+  return wa;
+}
+
+function showSuccess(wa, titleText, descText) {
+  document.getElementById('clubSuccessWa').textContent = formatWa(wa);
+  if (titleText) document.getElementById('clubSuccessTitle').textContent = titleText;
+  if (descText) document.getElementById('clubSuccessDesc').textContent = descText;
+  formWrap.style.display = 'none';
+  successBox.classList.add('show');
+}
+
+function resetClubForm() {
+  successBox.classList.remove('show');
+  formWrap.style.display = 'block';
+  msgEl.textContent = '';
+  msgEl.className = 'msg';
+  waInput.focus();
+}
+
+try {
+  const saved = localStorage.getItem('lola_club_wa');
+  if (saved) {
+    showSuccess(saved, '¡Ya estás en el Club de la Comadre!', 'Tu WhatsApp ya quedó registrado para recibir promos y fechas de shows.');
+  }
+} catch (_) {}
+
+form.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const whatsapp = waInput.value.trim();
+  const nombre = nameInput.value.trim();
+  const cumpleanos = bdayInput.value.trim();
+  const digits = whatsapp.replace(/\D/g, '');
+
+  if (digits.length < 8) {
+    msgEl.className = 'msg err';
+    msgEl.textContent = 'Ingresa un número de WhatsApp válido (ej: +56 9 1234 5678).';
+    waInput.focus();
+    return;
+  }
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = 'Guardando...';
+  msgEl.className = 'msg';
+  msgEl.textContent = '';
+
+  try {
+    const res = await fetch('/api/club/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ whatsapp, nombre, cumpleanos, origen: 'club' })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) {
+      throw new Error(data.error || 'No se pudo registrar tu número.');
+    }
+    try { localStorage.setItem('lola_club_wa', data.member.whatsapp); } catch (_) {}
+    showSuccess(
+      data.member.whatsapp,
+      data.isNew ? '¡Listo! Ya eres parte del Club' : '¡Ya estabas inscrito/a!',
+      data.msg || 'Guardamos tu WhatsApp para avisarte promos y shows.'
+    );
+  } catch (err) {
+    msgEl.className = 'msg err';
+    msgEl.textContent = err.message || 'Error de conexión. Intenta de nuevo.';
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.textContent = '💬 Quiero unirme al Club';
+  }
+});
+</script>
+</body>
+</html>

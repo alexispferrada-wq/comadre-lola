@@ -31,3 +31,12 @@ export async function submitOrder(orderData) {
   return res.json();
 }
 
+export async function submitClubJoin(data) {
+  const res = await fetch(`${API_BASE}/api/club/join`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(data),
+  });
+  return res.json();
+}
+

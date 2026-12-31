@@ -33,6 +33,7 @@ console.log('📦 LAB 1: Integridad de Archivos del Proyecto');
 const criticalFiles = [
   'public/index.html',
   'public/carta.html',
+  'public/club.html',
   'public/garzon.html',
   'public/admin.html',
   'public/login.html',
@@ -69,7 +70,7 @@ criticalFiles.forEach(relPath => {
 /* ── LAB 2: VALIDACIÓN DE SCRIPTS, FUENTES E IMÁGENES ── */
 console.log('\n🔗 LAB 2: Validación de Scripts, Fuentes e Imágenes');
 
-const htmlFiles = ['index.html', 'carta.html', 'garzon.html', 'admin.html', 'login.html'];
+const htmlFiles = ['index.html', 'carta.html', 'club.html', 'garzon.html', 'admin.html', 'login.html'];
 
 function testHtmlReferences(filename) {
   const content = fs.readFileSync(path.join(publicDir, filename), 'utf-8');
@@ -203,7 +204,7 @@ htmlFiles.forEach(filename => {
       assert(href.length > 5, `[${filename}] Enlace externo/contacto válido: ${href}`);
     } else if (href.startsWith('/')) {
       const cleanPath = href.replace(/^\//, '').split('#')[0].split('?')[0];
-      const validClean = cleanPath === '' || ['carta', 'admin', 'editor', 'garzon', 'login'].includes(cleanPath) ||
+      const validClean = cleanPath === '' || ['carta', 'admin', 'editor', 'garzon', 'login', 'club'].includes(cleanPath) ||
         fs.existsSync(path.join(publicDir, cleanPath)) ||
         fs.existsSync(path.join(publicDir, cleanPath + '.html'));
       assert(validClean, `[${filename}] Ruta limpia válida: ${href}`);
@@ -229,6 +230,22 @@ assert(serverJs.includes('sendViaResend') && serverJs.includes('mail-plantilla')
 const mailPlantillaJs = fs.readFileSync(path.join(rootDir, 'backend/mail-plantilla.js'), 'utf-8');
 assert(mailPlantillaJs.includes('correoEstadoReserva'), 'Plantilla correoEstadoReserva para confirmar/cancelar reservas presente');
 assert(serverJs.includes("trust proxy") && serverJs.includes('correoEstadoReserva'), 'Backend configura trust proxy y envía correo al confirmar/cancelar reservas');
+
+/* ── LAB 9: CLUB DE LA COMADRE (WHATSAPP, SIN CORREO) ── */
+console.log('\n💬 LAB 9: Club de la Comadre (WhatsApp, sin Resend)');
+const clubHtml = fs.readFileSync(path.join(publicDir, 'club.html'), 'utf-8');
+assert(serverJs.includes('CREATE TABLE IF NOT EXISTS club_members'), 'Tabla club_members creada en initDB()');
+assert(serverJs.includes('normalizeChileWhatsApp'), 'Helper normalizeChileWhatsApp presente en backend');
+assert(serverJs.includes("app.get('/club'"), 'Ruta limpia /club configurada en backend');
+assert(serverJs.includes("'/api/club/join'") && serverJs.includes("'/api/admin/club'"), 'Endpoints /api/club/join y /api/admin/club configurados');
+const joinStart = serverJs.indexOf("app.post('/api/club/join'");
+const joinEnd = serverJs.indexOf("app.get('/api/admin/club'");
+const joinBlock = joinStart !== -1 && joinEnd !== -1 ? serverJs.slice(joinStart, joinEnd) : '';
+assert(joinBlock.length > 0 && !joinBlock.includes('sendMail') && !joinBlock.includes('sendViaResend'), 'POST /api/club/join NO envía correos ni consume Resend');
+assert(clubHtml.includes('clubWhatsapp') && clubHtml.includes('/api/club/join'), '/club incluye captura de WhatsApp conectada a /api/club/join');
+assert(indexHtml.includes('handleClubJoin') && indexHtml.includes('clubWhatsapp'), 'Portada incluye captura de WhatsApp del Club de la Comadre');
+assert(cartaHtml.includes('clubCartaBox') && cartaHtml.includes('/api/club/join'), '/carta incluye captura de WhatsApp del Club de la Comadre');
+assert(adminHtml.includes('pane-club') && adminHtml.includes('copyClubNumbers') && adminHtml.includes('downloadClubCsv') && adminHtml.includes('downloadClubVcf') && adminHtml.includes('openAddClubDrawer'), 'Admin incluye pestaña Club, exportación CSV/VCF, copia y alta manual');
 
 // Cero rosas en todo el proyecto
 const noRoseFiles = [

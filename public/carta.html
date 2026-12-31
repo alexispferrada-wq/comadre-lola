@@ -1014,6 +1014,99 @@ html.senior-mode.senior-light .search-clear-btn{background:#E5E7EB;color:#000000
 html.senior-mode.senior-light .btn-scroll-top{background:#111111;color:#FFFFFF;border-color:#111111;}
 html.senior-mode.senior-light .cat-section-header{border-bottom-color:#111111;}
 html.senior-mode.senior-light .cat-section-count{color:#111111;background:#EFECE3;}
+
+/* ── CLUB DE LA COMADRE EN CARTA ── */
+.club-carta-wrap{
+  max-width:680px;
+  margin:28px auto 0;
+  padding:0 16px;
+}
+.club-carta-card{
+  background:rgba(18,18,28,0.94);
+  border:2px solid rgba(0,250,221,0.35);
+  border-radius:18px;
+  padding:20px 18px;
+  text-align:center;
+  box-shadow:0 10px 28px rgba(0,0,0,0.4);
+}
+.club-carta-title{
+  font-family:var(--ft);
+  font-size:1.35rem;
+  color:var(--p);
+  margin-bottom:6px;
+}
+.club-carta-desc{
+  font-size:0.92rem;
+  color:var(--tm);
+  margin-bottom:14px;
+  line-height:1.45;
+}
+.club-carta-form{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+}
+.club-carta-input{
+  width:100%;
+  min-height:48px;
+  padding:10px 14px;
+  border-radius:12px;
+  border:2px solid var(--bd);
+  background:#0d0d16;
+  color:#fff;
+  font-size:1rem;
+  font-family:var(--fb);
+  outline:none;
+}
+.club-carta-input:focus{border-color:var(--p);}
+.club-carta-btn{
+  grid-column:1 / -1;
+  min-height:48px;
+  border:none;
+  border-radius:12px;
+  background:var(--s);
+  color:#fff;
+  font-size:1rem;
+  font-weight:900;
+  font-family:var(--fb);
+  cursor:pointer;
+}
+.club-carta-btn:disabled{opacity:0.6;cursor:wait;}
+.club-carta-msg{
+  margin-top:10px;
+  font-size:0.9rem;
+  font-weight:700;
+  min-height:20px;
+}
+.club-carta-msg.ok{color:#39ff7a;}
+.club-carta-msg.err{color:#ff6b6b;}
+.club-carta-done{
+  display:none;
+  margin-top:6px;
+  padding:10px 14px;
+  border-radius:12px;
+  background:rgba(57,255,122,0.12);
+  border:1px solid rgba(57,255,122,0.4);
+  color:#86efac;
+  font-weight:800;
+  font-size:0.95rem;
+}
+@media(max-width:560px){
+  .club-carta-form{grid-template-columns:1fr;}
+}
+html.senior-mode .club-carta-card{border-width:2.5px;padding:22px 18px;}
+html.senior-mode .club-carta-title{font-family:var(--fb);font-size:1.45rem;font-weight:900;}
+html.senior-mode .club-carta-desc{font-size:1.05rem;}
+html.senior-mode .club-carta-input,
+html.senior-mode .club-carta-btn{min-height:56px;font-size:1.08rem;}
+html.senior-mode.senior-light .club-carta-card{background:#FFFFFF;border-color:#111111;box-shadow:none;}
+html.senior-mode.senior-light .club-carta-title{color:#000000;}
+html.senior-mode.senior-light .club-carta-desc{color:#1F2937;}
+html.senior-mode.senior-light .club-carta-input{background:#FFFFFF;color:#000000;border-color:#111111;}
+html.senior-mode.senior-light .club-carta-btn{background:#111111;color:#FFFFFF;}
+html.senior-mode.senior-light .club-carta-done{background:#DCFCE7;color:#14532D;border-color:#15803D;}
+html.senior-mode.senior-light .club-carta-msg.ok{color:#15803D;}
+html.senior-mode.senior-light .club-carta-msg.err{color:#991B1B;}
 </style>
 </head>
 <body>
@@ -1061,6 +1154,7 @@ html.senior-mode.senior-light .cat-section-count{color:#111111;background:#EFECE
     <a href="carta.html" class="nav-drawer-link active"><span>🍽️</span> Carta Digital</a>
     <a href="index.html#eventos" class="nav-drawer-link"><span>🎤</span> Cartelera de Eventos</a>
     <a href="index.html#momentos" class="nav-drawer-link"><span>📸</span> Galería & Fotos</a>
+    <a href="/club" class="nav-drawer-link"><span>💬</span> Club de la Comadre</a>
     <a href="index.html#reservas" class="nav-drawer-link" style="color:var(--s);font-weight:800;"><span>📅</span> Reservar Mesa</a>
     <a href="index.html#footer" class="nav-drawer-link"><span>📍</span> Ubicación & Contacto</a>
   </div>
@@ -1134,6 +1228,21 @@ html.senior-mode.senior-light .cat-section-count{color:#111111;background:#EFECE
 
 <!-- ── LISTADO DE PLATOS / TRAGOS ── -->
 <main class="menu-list" id="menuCardsContainer" role="main"></main>
+
+<!-- ── CLUB DE LA COMADRE (WHATSAPP) ── -->
+<section class="club-carta-wrap" aria-label="Club de la Comadre">
+  <div class="club-carta-card" id="clubCartaBox">
+    <div class="club-carta-title">💬 Club de la Comadre</div>
+    <p class="club-carta-desc">Deja tu WhatsApp y entérate de promos y shows antes que nadie. Sin correo ni spam.</p>
+    <div class="club-carta-form" id="clubCartaForm">
+      <input type="text" class="club-carta-input" id="clubCartaNombre" maxlength="80" autocomplete="name" placeholder="Tu nombre (opcional)" aria-label="Tu nombre">
+      <input type="tel" inputmode="tel" autocomplete="tel" class="club-carta-input" id="clubCartaWa" placeholder="Tu WhatsApp (+56 9 ...)" aria-label="Tu número de WhatsApp">
+      <button type="button" class="club-carta-btn" id="clubCartaBtn" onclick="submitCartaClub()">💬 Unirme al Club</button>
+    </div>
+    <div class="club-carta-done" id="clubCartaDone">✅ Ya eres parte del Club de la Comadre</div>
+    <div class="club-carta-msg" id="clubCartaMsg" role="status" aria-live="polite"></div>
+  </div>
+</section>
 
 <!-- ── FOOTER CONTINUO & ELEGANTE ── -->
 <footer style="text-align:center;padding:40px 20px 60px;background:transparent;border-top:none;margin-top:20px;">
@@ -1538,7 +1647,55 @@ async function initApp() {
 
   renderCategoriesBar();
   renderMenuCards();
+
+  try {
+    if (localStorage.getItem('lola_club_wa')) {
+      const f = document.getElementById('clubCartaForm');
+      const d = document.getElementById('clubCartaDone');
+      if (f) f.style.display = 'none';
+      if (d) d.style.display = 'block';
+    }
+  } catch (e) {}
 }
+
+window.submitCartaClub = async function() {
+  const nameEl = document.getElementById('clubCartaNombre');
+  const waEl = document.getElementById('clubCartaWa');
+  const btn = document.getElementById('clubCartaBtn');
+  const msg = document.getElementById('clubCartaMsg');
+  const nombre = (nameEl && nameEl.value || '').trim();
+  const whatsapp = (waEl && waEl.value || '').trim();
+  if (whatsapp.replace(/\D/g, '').length < 8) {
+    msg.className = 'club-carta-msg err';
+    msg.textContent = 'Ingresa un WhatsApp válido (ej: +56 9 1234 5678).';
+    if (waEl) waEl.focus();
+    return;
+  }
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
+  msg.className = 'club-carta-msg';
+  msg.textContent = '';
+  try {
+    const res = await fetch('/api/club/join', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ nombre, whatsapp, origen: 'carta' })
+    });
+    const data = await res.json();
+    if (!res.ok || !data.ok) throw new Error(data.error || 'No se pudo guardar.');
+    try { localStorage.setItem('lola_club_wa', data.member.whatsapp); } catch (e) {}
+    document.getElementById('clubCartaForm').style.display = 'none';
+    document.getElementById('clubCartaDone').style.display = 'block';
+    msg.className = 'club-carta-msg ok';
+    msg.textContent = data.msg || '¡Listo! Ya eres parte del Club.';
+  } catch (err) {
+    msg.className = 'club-carta-msg err';
+    msg.textContent = err.message || 'Error al guardar. Intenta de nuevo.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💬 Unirme al Club';
+  }
+};
 
 initApp();
 </script>

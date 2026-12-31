@@ -70,6 +70,7 @@ app.use(helmet({ contentSecurityPolicy: false }));
 const generalLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 200, standardHeaders: true, legacyHeaders: false });
 const authLimiter    = rateLimit({ windowMs: 15 * 60 * 1000, max: 20,  standardHeaders: true, legacyHeaders: false, message: { error: 'Demasiados intentos. Intenta en 15 minutos.' } });
 const uploadLimiter  = rateLimit({ windowMs: 60 * 1000,      max: 30,  standardHeaders: true, legacyHeaders: false });
+const clubLimiter    = rateLimit({ windowMs: 15 * 60 * 1000, max: 15,  standardHeaders: true, legacyHeaders: false, message: { ok: false, error: 'Demasiados intentos, espera unos minutos.' } });
 
 // Solo aplicar límite general en producción para evitar bloqueos durante el desarrollo local
 if (process.env.NODE_ENV === 'production') {
@@ -83,7 +84,7 @@ console.log('📁 Estaticos desde:', staticDir);
 app.get(['/server.js', '/mail-plantilla.js', '/package.json', '/package-lock.json'], (_req, res) => res.status(404).end());
 // Buscadores: robots y mapa del sitio
 app.get('/robots.txt', (_req, res) => res.type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /login\nDisallow: /garzon\nDisallow: /api/\nSitemap: https://lacomadrelola.cl/sitemap.xml\n'));
-app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://lacomadrelola.cl/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://lacomadrelola.cl/carta</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>\n'));
+app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n  <url><loc>https://lacomadrelola.cl/</loc><changefreq>weekly</changefreq><priority>1.0</priority></url>\n  <url><loc>https://lacomadrelola.cl/carta</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n  <url><loc>https://lacomadrelola.cl/club</loc><changefreq>monthly</changefreq><priority>0.8</priority></url>\n</urlset>\n'));
 app.use(express.static(staticDir, {
   setHeaders(res, filePath) {
     const norm = filePath.replace(/\\/g, '/');
@@ -157,6 +158,16 @@ async function initDB() {
         nota TEXT,
         estado VARCHAR(30) DEFAULT 'recibido',
         garzon VARCHAR(100),
+        created_at TIMESTAMPTZ DEFAULT NOW()
+      );
+
+      CREATE TABLE IF NOT EXISTS club_members (
+        id SERIAL PRIMARY KEY,
+        nombre VARCHAR(120) DEFAULT '',
+        whatsapp VARCHAR(30) NOT NULL UNIQUE,
+        cumpleanos VARCHAR(10) DEFAULT '',
+        origen VARCHAR(30) DEFAULT 'web',
+        nota TEXT DEFAULT '',
         created_at TIMESTAMPTZ DEFAULT NOW()
       );
     `);
@@ -237,6 +248,7 @@ app.get('/admin',  (_req, res) => res.sendFile('admin.html',      { root: static
 app.get('/editor', (_req, res) => res.redirect('/admin?tab=cms'));
 app.get('/garzon', (_req, res) => res.sendFile('garzon.html',     { root: staticDir }));
 app.get('/carta',  (_req, res) => res.sendFile('carta.html',      { root: staticDir }));
+app.get('/club',   (_req, res) => res.sendFile('club.html',       { root: staticDir }));
 app.get('/guia',   (_req, res) => res.redirect('/admin'));
 app.get('/manual', (_req, res) => res.redirect('/admin'));
 
@@ -269,12 +281,13 @@ app.get('/api/auth/me', requireAuth, (req, res) => {
 /* GET /api/admin/stats */
 app.get('/api/admin/stats', requireAuth, async (_req, res) => {
   try {
-    const [totalRes, pendRes, nlRes, totalOrd, pendOrd] = await Promise.all([
+    const [totalRes, pendRes, nlRes, totalOrd, pendOrd, clubRes] = await Promise.all([
       pool.query('SELECT COUNT(*) FROM reservations'),
       pool.query("SELECT COUNT(*) FROM reservations WHERE estado = 'pendiente'"),
       pool.query('SELECT COUNT(*) FROM newsletter'),
       pool.query('SELECT COUNT(*) FROM orders'),
       pool.query("SELECT COUNT(*) FROM orders WHERE estado = 'recibido' OR estado = 'en_cocina'"),
+      pool.query('SELECT COUNT(*) FROM club_members'),
     ]);
     res.json({
       ok: true,
@@ -283,6 +296,7 @@ app.get('/api/admin/stats', requireAuth, async (_req, res) => {
       newsletter: parseInt(nlRes.rows[0].count),
       totalOrders: parseInt(totalOrd.rows[0].count),
       ordersPendientes: parseInt(pendOrd.rows[0].count),
+      clubMembers: parseInt(clubRes.rows[0].count),
     });
   } catch (err) {
     res.status(500).json({ ok: false, error: err.message });
@@ -775,6 +789,121 @@ app.post('/api/orders', async (req, res) => {
   } catch (err) {
     console.error('Error al registrar pedido:', err);
     res.status(500).json({ ok: false, error: 'Error interno al guardar pedido' });
+  }
+});
+
+/* ── CLUB DE LA COMADRE (WhatsApp, sin correo ni costo mensual) ── */
+function normalizeChileWhatsApp(raw) {
+  const digits = String(raw || '').replace(/\D/g, '');
+  if (digits.length === 9 && digits.startsWith('9')) return '+56' + digits;
+  if (digits.length === 10 && digits.startsWith('09')) return '+56' + digits.slice(1);
+  if (digits.length === 11 && digits.startsWith('569')) return '+' + digits;
+  if (digits.length >= 8 && digits.length <= 15) return '+' + digits;
+  return null;
+}
+
+/* POST /api/club/join — público, SOLO guarda en PostgreSQL (sin Resend ni correo) */
+app.post('/api/club/join', clubLimiter, async (req, res) => {
+  try {
+    const { whatsapp, nombre = '', cumpleanos = '', origen = 'web' } = req.body || {};
+    const waNorm = normalizeChileWhatsApp(whatsapp);
+    if (!waNorm) {
+      return res.status(400).json({ ok: false, error: 'Ingresa un número de WhatsApp válido (ej: +56 9 1234 5678).' });
+    }
+    const cleanNombre = String(nombre || '').trim().slice(0, 120);
+    const cleanCumple = String(cumpleanos || '').trim().slice(0, 10);
+    const allowedOrigen = new Set(['web', 'carta', 'club', 'qr']);
+    const cleanOrigen = allowedOrigen.has(origen) ? origen : 'web';
+
+    const result = await pool.query(
+      `INSERT INTO club_members (nombre, whatsapp, cumpleanos, origen)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (whatsapp) DO UPDATE SET
+         nombre = CASE WHEN EXCLUDED.nombre <> '' THEN EXCLUDED.nombre ELSE club_members.nombre END,
+         cumpleanos = CASE WHEN EXCLUDED.cumpleanos <> '' THEN EXCLUDED.cumpleanos ELSE club_members.cumpleanos END
+       RETURNING id, nombre, whatsapp, cumpleanos, origen, created_at, (xmax = 0) AS is_new`,
+      [cleanNombre, waNorm, cleanCumple, cleanOrigen]
+    );
+    const row = result.rows[0];
+    res.json({
+      ok: true,
+      isNew: row.is_new,
+      member: { id: row.id, nombre: row.nombre, whatsapp: row.whatsapp },
+      msg: row.is_new
+        ? '¡Listo! Ya eres parte del Club de la Comadre.'
+        : '¡Ya estabas inscrito/a en el Club! Actualizamos tus datos.'
+    });
+  } catch (err) {
+    console.error('Error en /api/club/join:', err.message);
+    res.status(500).json({ ok: false, error: 'No se pudo registrar tu WhatsApp. Intenta de nuevo.' });
+  }
+});
+
+/* GET /api/admin/club — listado completo para rescate en /admin */
+app.get('/api/admin/club', requireAuth, async (_req, res) => {
+  try {
+    const result = await pool.query(
+      'SELECT id, nombre, whatsapp, cumpleanos, origen, nota, created_at FROM club_members ORDER BY created_at DESC LIMIT 2000'
+    );
+    const data = result.rows.map(r => ({
+      _id: r.id,
+      nombre: r.nombre || '',
+      whatsapp: r.whatsapp,
+      cumpleanos: r.cumpleanos || '',
+      origen: r.origen || 'web',
+      nota: r.nota || '',
+      createdAt: r.created_at,
+    }));
+    res.json({ ok: true, total: data.length, data });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* POST /api/admin/club — alta manual desde /admin */
+app.post('/api/admin/club', requireAuth, async (req, res) => {
+  try {
+    const { whatsapp, nombre = '', cumpleanos = '' } = req.body || {};
+    const waNorm = normalizeChileWhatsApp(whatsapp);
+    if (!waNorm) {
+      return res.status(400).json({ ok: false, error: 'Ingresa un número de WhatsApp válido (ej: +56 9 1234 5678).' });
+    }
+    const cleanNombre = String(nombre || '').trim().slice(0, 120);
+    const cleanCumple = String(cumpleanos || '').trim().slice(0, 10);
+    const result = await pool.query(
+      `INSERT INTO club_members (nombre, whatsapp, cumpleanos, origen)
+       VALUES ($1, $2, $3, 'admin')
+       ON CONFLICT (whatsapp) DO UPDATE SET
+         nombre = CASE WHEN EXCLUDED.nombre <> '' THEN EXCLUDED.nombre ELSE club_members.nombre END,
+         cumpleanos = CASE WHEN EXCLUDED.cumpleanos <> '' THEN EXCLUDED.cumpleanos ELSE club_members.cumpleanos END
+       RETURNING id, nombre, whatsapp, cumpleanos, origen, created_at, (xmax = 0) AS is_new`,
+      [cleanNombre, waNorm, cleanCumple]
+    );
+    const r = result.rows[0];
+    res.json({
+      ok: true,
+      isNew: r.is_new,
+      data: {
+        _id: r.id,
+        nombre: r.nombre || '',
+        whatsapp: r.whatsapp,
+        cumpleanos: r.cumpleanos || '',
+        origen: r.origen || 'admin',
+        createdAt: r.created_at,
+      }
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
+  }
+});
+
+/* DELETE /api/admin/club/:id — eliminar socio */
+app.delete('/api/admin/club/:id', requireAuth, async (req, res) => {
+  try {
+    await pool.query('DELETE FROM club_members WHERE id = $1', [req.params.id]);
+    res.json({ ok: true });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message });
   }
 });
 

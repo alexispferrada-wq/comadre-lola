@@ -839,7 +839,7 @@ section{
 }
 .btn-submit:disabled{opacity:.5;cursor:wait;transform: none;}
 
-/* ── NEWSLETTER ASIMÉTRICO ── */
+/* ── CLUB DE LA COMADRE (WHATSAPP) ── */
 .newsletter{
   background:#09090d;
   position: relative;
@@ -847,17 +847,21 @@ section{
   padding:100px 40px;
   border-top: 3px solid #1a1a26;
 }
-.nl-form{display:flex;gap:12px;max-width:500px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
+.nl-form{display:flex;gap:12px;max-width:680px;margin:0 auto;flex-wrap:wrap;justify-content:center;}
 .nl-input{
   flex:1;
-  min-width:220px;
-  padding:14px 24px;
+  min-width:210px;
+  padding:14px 20px;
   background:#12121c;
   border: 2px solid #1a1a26;
   color:var(--tx);
-  font-size:14px;
+  font-size:15px;
   font-family:var(--fb);
   transition: all var(--tr);
+}
+@media(max-width:640px){
+  .nl-form{flex-direction:column;max-width:420px;}
+  .nl-input,.nl-btn{width:100%;}
 }
 .nl-input:focus{
   outline:none;
@@ -1867,6 +1871,7 @@ footer{
   <a onclick="scrollToId('eventos');toggleMenu()">🎤 Cartelera de Eventos</a>
   <a onclick="scrollToId('momentos');toggleMenu()">📸 Galería de Fotos</a>
   <a onclick="scrollToId('reservas');toggleMenu()">📅 Reservar Mesa</a>
+  <a onclick="scrollToId('club');toggleMenu()">💬 Club de la Comadre</a>
   <a onclick="scrollToId('footer');toggleMenu()">📍 Ubicación y Contacto</a>
 </div>
 
@@ -2031,17 +2036,19 @@ footer{
   </div>
 </section>
 
-<!-- ── NEWSLETTER ── -->
-<section class="newsletter">
-  <div style="max-width:600px;margin:0 auto;">
-    <span class="sec-label" style="text-align:center;display:block;">📬 Novedades</span>
-    <h2 class="sec-title" style="text-align:center;">ENTERATE PRIMERO</h2>
-    <p class="sec-desc" style="margin:0 auto 32px;text-align:center;">Suscribete y recibe la cartelera de eventos antes que nadie. Sin spam.</p>
+<!-- ── CLUB DE LA COMADRE (WHATSAPP) ── -->
+<section class="newsletter" id="club">
+  <div style="max-width:700px;margin:0 auto;">
+    <span class="sec-label" style="text-align:center;display:block;">💬 Club de la Comadre</span>
+    <h2 class="sec-title" style="text-align:center;">ÚNETE POR WHATSAPP</h2>
+    <p class="sec-desc" style="margin:0 auto 32px;text-align:center;">Ingresa tu número de WhatsApp y recibe primero promos, fechas de shows y beneficios del local. Sin correo ni spam.</p>
     <div class="nl-form">
-      <input type="email" class="nl-input" id="nlEmail" placeholder="tu@correo.cl">
-      <button class="nl-btn" onclick="handleNewsletter()">Suscribirme</button>
+      <input type="text" class="nl-input" id="clubNombre" maxlength="80" autocomplete="name" placeholder="Tu nombre (opcional)">
+      <input type="tel" inputmode="tel" autocomplete="tel" class="nl-input" id="clubWhatsapp" placeholder="Ej: +56 9 1234 5678" required>
+      <button type="button" class="nl-btn" id="clubBtn" onclick="handleClubJoin()">💬 Unirme al Club</button>
     </div>
-    <div class="nl-msg" id="nlMsg"></div>
+    <div class="nl-msg" id="clubMsg" role="status" aria-live="polite"></div>
+    <p style="margin-top:12px;font-size:12px;color:var(--tm);">¿Prefieres abrir la página del Club? <a href="/club" style="color:var(--p);text-decoration:none;font-weight:700;">Ir a /club</a></p>
   </div>
 </section>
 
@@ -2083,6 +2090,8 @@ footer{
       <a href="admin.html" style="color:var(--tm);text-decoration:none;">📊 Admin</a>
       <span style="opacity:0.3">•</span>
       <a href="carta.html" style="color:var(--tm);text-decoration:none;">🍽️ Carta</a>
+      <span style="opacity:0.3">•</span>
+      <a href="/club" style="color:var(--tm);text-decoration:none;">💬 Club</a>
     </div>
     <a href="https://tusitioya.cl" target="_blank" rel="noopener" class="tusitio-badge" title="Desarrollado por TuSitio Labs">
       <span class="tusitio-badge-text">Desarrollado por</span>
@@ -2199,7 +2208,7 @@ footer{
 <script src="js/qrcode.min.js"></script>
 
 <script type="module">
-import { submitReservation, submitNewsletter, submitOrder } from './js/api.js';
+import { submitReservation, submitNewsletter, submitOrder, submitClubJoin } from './js/api.js';
 
 /* ── CARTA DEFAULT CATALOG DATA ── */
 const CARTA_DEFAULT = [
@@ -2687,29 +2696,45 @@ window.handleReserva = async function(e) {
   }
 };
 
-/* ── Newsletter ── */
-window.handleNewsletter = async function() {
-  const inp = document.getElementById('nlEmail');
-  const msg = document.getElementById('nlMsg');
-  const email = inp.value.trim();
-  if (!email) { msg.className = 'nl-msg err'; msg.textContent = 'Ingresa tu email.'; return; }
+/* ── Club de la Comadre (WhatsApp, sin correo) ── */
+window.handleClubJoin = async function() {
+  const nameInp = document.getElementById('clubNombre');
+  const waInp = document.getElementById('clubWhatsapp');
+  const btn = document.getElementById('clubBtn');
+  const msg = document.getElementById('clubMsg');
+  const nombre = nameInp.value.trim();
+  const whatsapp = waInp.value.trim();
+  const digits = whatsapp.replace(/\D/g, '');
+  if (digits.length < 8) {
+    msg.className = 'nl-msg err';
+    msg.textContent = 'Ingresa un número de WhatsApp válido (ej: +56 9 1234 5678).';
+    waInp.focus();
+    return;
+  }
 
+  btn.disabled = true;
+  btn.textContent = 'Guardando...';
   msg.className = 'nl-msg';
-  msg.textContent = 'Enviando...';
+  msg.textContent = 'Registrando tu número...';
 
   try {
-    const res = await submitNewsletter(email);
+    const res = await submitClubJoin({ nombre, whatsapp, origen: 'web' });
     if (res.ok) {
       msg.className = 'nl-msg ok';
-      msg.textContent = res.msg || 'Bienvenido/a al newsletter!';
-      inp.value = '';
-      toast('Suscripción exitosa!');
+      msg.textContent = res.msg || '¡Listo! Ya eres parte del Club de la Comadre.';
+      try { if (res.member && res.member.whatsapp) localStorage.setItem('lola_club_wa', res.member.whatsapp); } catch (_) {}
+      nameInp.value = '';
+      waInp.value = '';
+      toast('¡Bienvenido/a al Club de la Comadre!');
     } else {
       throw new Error(res.error || 'Error');
     }
-  } catch {
+  } catch (err) {
     msg.className = 'nl-msg err';
-    msg.textContent = 'No se pudo suscribir. Intentalo de nuevo.';
+    msg.textContent = err.message || 'No se pudo guardar tu WhatsApp. Inténtalo de nuevo.';
+  } finally {
+    btn.disabled = false;
+    btn.textContent = '💬 Unirme al Club';
   }
 };
 
