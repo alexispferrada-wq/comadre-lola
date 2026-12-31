@@ -246,6 +246,9 @@ assert(clubHtml.includes('clubWhatsapp') && clubHtml.includes('/api/club/join'),
 assert(indexHtml.includes('handleClubJoin') && indexHtml.includes('clubWhatsapp'), 'Portada incluye captura de WhatsApp del Club de la Comadre');
 assert(cartaHtml.includes('clubCartaBox') && cartaHtml.includes('/api/club/join'), '/carta incluye captura de WhatsApp del Club de la Comadre');
 assert(adminHtml.includes('pane-club') && adminHtml.includes('copyClubNumbers') && adminHtml.includes('downloadClubCsv') && adminHtml.includes('downloadClubVcf') && adminHtml.includes('openAddClubDrawer'), 'Admin incluye pestaña Club, exportación CSV/VCF, copia y alta manual');
+assert(serverJs.includes("norm.endsWith('/js/api.js')"), 'Backend sirve /js/api.js con Cache-Control: no-cache');
+assert(indexHtml.includes('./js/api.js?v='), 'Portada incluye cache-busting en import de api.js');
+assert(cartaHtml.includes('html.senior-mode .area-tab.active') && cartaHtml.includes('color:var(--p-text) !important'), 'Modo Adulto Mayor Oscuro corrige contraste de pestaña activa Todo');
 
 // Cero rosas en todo el proyecto
 const noRoseFiles = [

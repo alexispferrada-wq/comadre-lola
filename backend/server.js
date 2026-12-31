@@ -88,7 +88,7 @@ app.get('/sitemap.xml', (_req, res) => res.type('application/xml').send('<?xml v
 app.use(express.static(staticDir, {
   setHeaders(res, filePath) {
     const norm = filePath.replace(/\\/g, '/');
-    if (norm.endsWith('.html')) {
+    if (norm.endsWith('.html') || norm.endsWith('/js/api.js')) {
       res.setHeader('Cache-Control', 'no-cache');
     } else if (norm.includes('/assets/') || norm.includes('/js/')) {
       res.setHeader('Cache-Control', 'public, max-age=604800');
